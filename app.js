@@ -1,0 +1,259 @@
+const CONFIG = { supabaseUrl: '', supabaseAnonKey: '' };
+const categories = [
+  { name: 'Steder å være', icon: '⌂', description: 'Klubber og møteplasser' },
+  { name: 'Aktiviteter og hobbyer', icon: '✳', description: 'Finn noe du liker' },
+  { name: 'Arrangementer og ferie', icon: '▦', description: 'Dette skjer snart' },
+  { name: 'Jobb og utdanning', icon: '↗', description: 'Jobb, skole og veiledning' },
+  { name: 'Helse og seksualitet', icon: '♡', description: 'Snakk med noen' },
+  { name: 'Psykisk helse og støtte', icon: '☼', description: 'Hjelp når du trenger det' },
+  { name: 'Trygghet og rettigheter', icon: '◈', description: 'Råd og støtte' },
+  { name: 'Lån utstyr', icon: '↔', description: 'Lån gratis i nærmiljøet' },
+  { name: 'Søk støtte', icon: '＋', description: 'Støtte til dine ideer' },
+  { name: 'Vær med og bestem', icon: '◎', description: 'Påvirk tilbudene rundt deg' }
+];
+const seedOffers = [
+  { id: 'oppsal', title: 'Oppsalklubben', category: 'Steder å være', description: 'Gratis klubb med gaming, matlaging, forming og kafé.', address: 'Vetlandsveien 99, 0685 Oslo', latitude: 59.8914, longitude: 10.8428, schedule: 'Junior tirsdag og torsdag. Ungdom onsdag og fredag.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/oppsalklubben/' },
+  { id: 'boler', title: 'Bøler fritidsklubb', category: 'Steder å være', description: 'Gratis klubb med gaming, klatring, musikkstudio, DJ og leksehjelp.', address: 'Bølerlia 3 A, 0691 Oslo', latitude: 59.8946, longitude: 10.8371, schedule: 'Junior tirsdag og torsdag. Ungdom onsdag og fredag.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/boler-fritidsklubb/' },
+  { id: 'klubb1', title: 'Klubb1 på Manglerud', category: 'Steder å være', description: 'Gaming, dans, hobbyverksted, studio og 3D-print.', address: 'Plogveien 22, 0681 Oslo', latitude: 59.8982, longitude: 10.8156, schedule: 'Junior tirsdag og onsdag. Ungdom mandag, torsdag og fredag.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/klubb1/' },
+  { id: 'stikkontakten', title: 'Stikkontakten Gamingsenter', category: 'Steder å være', description: 'Gaming for ungdom med PC, VR, konsoller og turneringer.', address: 'General Ruges vei 102, 0694 Oslo', latitude: 59.8834, longitude: 10.8604, schedule: 'Se klubbens offisielle informasjon for tider.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/stikkontakten-gamingsenter/' },
+  { id: 'abildso', title: 'Abildsøklubben', category: 'Steder å være', description: 'Gratis klubb med spill, dans og hobbyaktiviteter.', address: 'Enebakkveien 264, 1187 Oslo', latitude: 59.8672, longitude: 10.8211, schedule: 'Sjekk kommunens side for oppdaterte tider.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/abildsoklubben/' },
+  { id: 'deichman-oppsal', title: 'Deichman Oppsal', category: 'Steder å være', description: 'Bibliotek med spillrom, konsoller og arrangementer.', address: 'Vetlandsveien 99–101, 0685 Oslo', latitude: 59.8904, longitude: 10.8418, url: 'https://deichman.no/bibliotekene/oppsal' },
+  { id: 'deichman-boler', title: 'Deichman Bøler', category: 'Steder å være', description: 'Bibliotek og møteplass med arrangementer og verksteder.', address: 'Bølerlia 3C, 0691 Oslo', latitude: 59.8948, longitude: 10.8359, url: 'https://deichman.no/bibliotekene/bøler' },
+  { id: 'manglerud-bad', title: 'Manglerud bad', category: 'Aktiviteter og hobbyer', description: 'Basseng og svømmefasiliteter.', address: 'Plogveien 22, 0681 Oslo', latitude: 59.8973, longitude: 10.817, url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/svommehaller-i-oslo/manglerud-bad/' },
+  { id: 'hfu', title: 'Helsestasjon for ungdom', category: 'Helse og seksualitet', description: 'Gratis helsetilbud for ungdom 12–24 år. Snakk med helsesykepleier.', address: 'Bogerudveien 15, 0692 Oslo', latitude: 59.8757, longitude: 10.8518, url: 'https://www.oslo.kommune.no/helse-og-omsorg/helsetjenester/helsestasjon-og-vaksine/helsestasjon-for-ungdom-hfu/' },
+  { id: 'bua', title: 'BUA Østensjø', category: 'Lån utstyr', description: 'Lån sports- og friluftsutstyr gratis.', latitude: 59.89, longitude: 10.84, url: 'https://www.bua.no/utlansordninger/bua-ostensjo' },
+  { id: 'work', title: '@WORK Østensjø', category: 'Jobb og utdanning', description: 'Informasjon om sommerjobber, deltidsjobber og kurs for ungdom.', url: 'https://www.oslo.kommune.no/jobb-i-oslo-kommune/jobb-til-unge/jobb-til-ungdom-i-bydel-ostensjo/' },
+  { id: 'utekontakten', title: 'Utekontakten Østensjø', category: 'Psykisk helse og støtte', description: 'Råd, støtte og samtaler for ungdom.', url: 'https://www.oslo.kommune.no/helse-og-omsorg/barn-ungdom-og-familie/barnevern-og-foreldreveiledning/utekontakter-i-bydelene/' },
+  { id: 'alarmtelefon', title: 'Alarmtelefonen for barn og unge', category: 'Trygghet og rettigheter', description: 'Døgnåpen, gratis og anonym hjelp: 116 111.', url: 'https://www.116111.no/' },
+  { id: 'ungdomsrad', title: 'Østensjø ungdomsråd', category: 'Vær med og bestem', description: 'Gi innspill til utviklingen av bydelen.', url: 'https://www.oslo.kommune.no/bydeler/bydel-ostensjo/politikk-og-politiske-moter/medvirkningsrad-i-bydel-ostensjo/ostensjo-ungdomsrad/' }
+];
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
+const publicOffers = [...seedOffers];
+let events = [];
+let db = null;
+let directoryMap = null;
+let fullMap = null;
+let activeCategory = '';
+let detailReturn = 'explore';
+const views = { home: $('#homePage'), explore: $('#browsePage'), map: $('#mapPage'), events: $('#eventsOnlyPage'), detail: $('#detailPage') };
+
+function setupDatabase() {
+  if (CONFIG.supabaseUrl && CONFIG.supabaseAnonKey && window.supabase) db = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
+}
+function imageURL(item) { return item.image_url || item.imageUrl || ''; }
+function categoryOptions() { return categories.map(category => `<option value="${escapeHTML(category.name)}">${escapeHTML(category.name)}</option>`).join(''); }
+function renderCategoryTiles() {
+  $('#categoryGrid').innerHTML = categories.map((category, index) => `<a class="category-card" href="#utforsk?category=${encodeURIComponent(category.name)}"><span class="category-icon" aria-hidden="true">${category.icon}</span><strong>${escapeHTML(category.name)}</strong><small>${escapeHTML(category.description)}</small><span class="category-arrow" aria-hidden="true">↗</span></a>`).join('');
+}
+function renderDirectory() {
+  const query = $('#searchInput').value.trim().toLocaleLowerCase('no');
+  const filter = $('#categoryFilter').value;
+  const list = publicOffers.filter(item => (!filter || item.category === filter) && (!query || `${item.title} ${item.category} ${item.description || ''} ${item.address || ''}`.toLocaleLowerCase('no').includes(query)));
+  $('#browseTitle').textContent = filter || (query ? 'Søkeresultater' : 'Utforsk tilbud');
+  $('#directoryGrid').innerHTML = list.length ? list.map(offerCard).join('') : '<p class="empty-note">Ingen tilbud funnet. Prøv et annet søk.</p>';
+  if (directoryMap) updateMarkers(directoryMap, list);
+}
+function offerCard(item) {
+  const image = imageURL(item);
+  return `<article class="directory-card" tabindex="0" role="link" data-offer="${escapeHTML(item.id)}">${image ? `<img src="${escapeHTML(image)}" alt="" loading="lazy">` : '<div class="directory-placeholder"></div>'}<div class="directory-card-copy"><p class="eyebrow">${escapeHTML(item.category)}</p><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.description || item.subject || '')}</p><small>${escapeHTML(item.address || item.schedule || 'Se tilbudet →')}</small></div></article>`;
+}
+function eventCard(event) {
+  const image = imageURL(event);
+  const date = event.event_date ? new Intl.DateTimeFormat('no-NO', { day:'numeric', month:'long' }).format(new Date(`${event.event_date}T12:00:00`)) : '';
+  return `<article class="event-card" tabindex="0" role="link" data-event="${escapeHTML(event.id)}">${image ? `<img src="${escapeHTML(image)}" alt="" loading="lazy">` : '<div class="event-placeholder"></div>'}<div class="event-copy"><p class="eyebrow">${escapeHTML(event.category || 'ARRANGEMENT')}</p><h3>${escapeHTML(event.title)}</h3>${event.subject ? `<p>${escapeHTML(event.subject)}</p>` : ''}<div class="event-meta">${date ? `<span>▦ ${escapeHTML(date)}</span>` : ''}${event.event_time ? `<span>◷ ${escapeHTML(event.event_time)}</span>` : ''}${event.address ? `<span>⌖ ${escapeHTML(event.address)}</span>` : ''}</div><p>${escapeHTML(event.organizer || '')}</p></div></article>`;
+}
+function renderEvents() {
+  const upcoming = events.filter(event => !event.event_date || event.event_date >= new Date().toISOString().slice(0,10)).sort((a,b) => (a.event_date || '').localeCompare(b.event_date || ''));
+  const content = upcoming.length ? upcoming.map(eventCard).join('') : '<p class="empty-note">Ingen nye arrangementer akkurat nå. Sjekk innom igjen snart.</p>';
+  $('#eventGrid').innerHTML = content;
+  $('#allEventsGrid').innerHTML = content;
+  $('#offerCount').textContent = `${publicOffers.length} tilbud i bydelen`;
+}
+function switchView(name, options = {}) {
+  const page = name === 'events' ? 'events' : name === 'map' ? 'map' : name === 'explore' ? 'explore' : 'home';
+  Object.values(views).forEach(view => { view.hidden = true; });
+  if (name === 'detail') { views.detail.hidden = false; } else { views[page].hidden = false; }
+  $$('.nav-link').forEach(link => link.classList.toggle('active', link.dataset.page === page));
+  $('.main-nav').classList.remove('open');
+  $('.menu-toggle').setAttribute('aria-expanded','false');
+  if (name === 'explore') { renderDirectory(); setTimeout(() => directoryMap?.invalidateSize(), 80); }
+  if (name === 'map') { renderMapFilters(); createFullMap(); setTimeout(() => fullMap?.invalidateSize(), 80); }
+  if (!options.keepHash) history.replaceState(null, '', name === 'home' ? '#hjem' : name === 'detail' ? location.hash : `#${page === 'explore' ? 'utforsk' : page === 'events' ? 'arrangementer' : 'kart'}`);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function itemById(id) { return publicOffers.find(item => String(item.id) === String(id)) || events.find(item => String(item.id) === String(id)); }
+function showDetail(item, returnPage = 'explore') {
+  if (!item) return;
+  detailReturn = returnPage;
+  const image = imageURL(item);
+  const safeUrl = /^https:\/\//i.test(item.url || '') ? item.url : '';
+  const description = escapeHTML(item.description || item.subject || '').replace(/(?:https:\/\/[^\s<]+)/g, url => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
+  const qrImage = /^https:\/\//i.test(item.qr_image_url || '') ? `<img class="detail-image qr-image" src="${escapeHTML(item.qr_image_url)}" alt="QR-kode">` : '';
+  const isEvent = Boolean(item.event_date || item.organizer);
+  const ownsItem = Boolean(item.owner_id && document.body.dataset.userId === item.owner_id);
+  const date = item.event_date ? new Intl.DateTimeFormat('no-NO', { day:'numeric', month:'long', year:'numeric' }).format(new Date(`${item.event_date}T12:00:00`)) : '';
+  $('#detailPage').innerHTML = `<button class="detail-back" type="button">← Tilbake til ${returnPage === 'map' ? 'kartet' : returnPage === 'events' ? 'arrangementer' : 'tilbud'}</button><div class="detail-hero">${image ? `<img class="detail-image" src="${escapeHTML(image)}" alt="">` : '<div class="detail-image"></div>'}<div class="detail-copy"><p class="eyebrow">${escapeHTML(item.category || 'ARRANGEMENT')}</p><h1>${escapeHTML(item.title)}</h1>${item.subject ? `<p class="detail-subject">${escapeHTML(item.subject)}</p>` : ''}<div class="detail-description">${description}</div>${qrImage}<div class="detail-facts">${item.address ? `<p><strong>Sted</strong>${escapeHTML(item.address)}</p>` : ''}${date ? `<p><strong>Dato</strong>${escapeHTML(date)}</p>` : ''}${item.event_time ? `<p><strong>Tid</strong>${escapeHTML(item.event_time)}</p>` : ''}${item.schedule ? `<p><strong>Timeplan</strong>${escapeHTML(item.schedule)}</p>` : ''}${item.organizer ? `<p><strong>Arrangør</strong>${escapeHTML(item.organizer)}</p>` : ''}</div><div class="detail-actions">${safeUrl ? `<a class="button button-dark" href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer">Mer informasjon ↗</a>` : ''}${item.latitude && item.longitude ? `<a class="button button-outline" href="https://www.openstreetmap.org/directions?to=${encodeURIComponent(item.latitude)},${encodeURIComponent(item.longitude)}" target="_blank" rel="noopener noreferrer">Veibeskrivelse ↗</a>` : ''}${ownsItem ? `<button type="button" class="button button-outline" data-edit-offer="${escapeHTML(item.id)}" data-kind="${isEvent ? 'event' : 'place'}">Rediger informasjon</button>` : ''}</div></div></div>`;
+  $('#detailPage .detail-back').addEventListener('click', () => switchView(detailReturn));
+  const edit = $('#detailPage [data-edit-offer]');
+  if (edit) edit.addEventListener('click', () => openEntry(item, edit.dataset.kind));
+  history.replaceState(null, '', `#tilbud/${encodeURIComponent(item.id)}`);
+  switchView('detail', { keepHash: true });
+}
+function filteredMapItems(category = '') { return publicOffers.filter(item => item.latitude && item.longitude && (!category || item.category === category)); }
+function markerIcon() { return L.divIcon({ className: '', html: '<span class="marker-dot"></span>', iconSize:[20,20], iconAnchor:[10,18] }); }
+function updateMarkers(map, items) {
+  if (!window.L || !map) return;
+  if (map._markers) map._markers.forEach(marker => marker.remove());
+  map._markers = items.filter(item => item.latitude && item.longitude).map(item => {
+    const marker = L.marker([Number(item.latitude), Number(item.longitude)], { icon: markerIcon() }).addTo(map);
+    marker.bindPopup(`<div class="popup-title">${escapeHTML(item.title)}</div><div class="popup-category">${escapeHTML(item.category)}</div><button class="popup-link" type="button" data-popup-offer="${escapeHTML(item.id)}">Se tilbud →</button>`);
+    marker.on('popupopen', event => { const button = event.popup.getElement().querySelector('[data-popup-offer]'); button?.addEventListener('click', () => showDetail(item, location.hash.includes('kart') ? 'map' : 'explore')); });
+    return marker;
+  });
+}
+function createDirectoryMap() {
+  if (!window.L || directoryMap) return;
+  directoryMap = L.map('map', { scrollWheelZoom: false }).setView([59.887, 10.84], 13);
+  addTiles(directoryMap);
+  updateMarkers(directoryMap, publicOffers);
+}
+function addTiles(map) { L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'&copy; OpenStreetMap' }).addTo(map); }
+function renderMapFilters() {
+  $('#mapFilters').innerHTML = `<button class="map-filter ${!activeCategory?'active':''}" type="button" data-map-filter="">Alle</button>` + categories.map(item => `<button class="map-filter ${activeCategory === item.name?'active':''}" type="button" data-map-filter="${escapeHTML(item.name)}">${escapeHTML(item.name)}</button>`).join('');
+}
+function createFullMap() {
+  if (!window.L) return;
+  if (!fullMap) { fullMap = L.map('fullMap').setView([59.887, 10.84], 13); addTiles(fullMap); }
+  updateMarkers(fullMap, filteredMapItems(activeCategory));
+}
+function loadSeedEvents() { events = []; renderEvents(); }
+async function loadContent() {
+  if (!db) { loadSeedEvents(); return; }
+  const { data, error } = await db.from('offers').select('*').eq('published', true).order('title');
+  if (!error && data) { publicOffers.splice(0, publicOffers.length, ...seedOffers.filter(item => !data.some(row => row.id === item.id)), ...data); }
+  const result = await db.from('events').select('*').eq('published', true).gte('event_date', new Date().toISOString().slice(0,10)).order('event_date');
+  events = !result.error && result.data ? result.data : [];
+  renderEvents();
+  if (directoryMap) updateMarkers(directoryMap, publicOffers);
+}
+function bytesToBase64(file) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(',')[1]); reader.onerror = reject; reader.readAsDataURL(file); }); }
+function fillFormCategories(selected = '') { const select = $('#entryForm [name=category]'); select.innerHTML = categoryOptions(); if (selected) select.value = selected; }
+function openEntry(item = null, kind = item?.event_date || item?.organizer ? 'event' : 'place') {
+  const form = $('#entryForm');
+  form.reset();
+  $('#entryStatus').textContent = '';
+  form.dataset.id = item?.id || '';
+  $('#entryForm [name=image]').value = '';
+  $('#entryForm [name=qrImage]').value = '';
+  $('#editorHeading').textContent = item ? 'Oppdater informasjon.' : 'Nytt tilbud.';
+  fillFormCategories(item?.category);
+  for (const key of ['title','subject','description','address','schedule','eventDate','eventTime','organizer','latitude','longitude']) if (item && form.elements[key]) form.elements[key].value = item[key === 'eventDate' ? 'event_date' : key === 'eventTime' ? 'event_time' : key] || '';
+  form.elements.kind.value = item ? kind : 'place';
+  updateEventFields();
+  $('#editorDialog').showModal();
+}
+function updateEventFields() { const eventMode = $('#entryForm').elements.kind.value === 'event'; $('.event-fields').hidden = !eventMode; $('#entryForm').elements.eventDate.required = eventMode; $('#entryForm').elements.organizer.required = eventMode; }
+async function submitEntry(event) {
+  event.preventDefault();
+  if (!db) { $('#entryStatus').textContent = 'Innlogging og publisering krever Supabase-oppsett. Se supabase/README.md.'; return; }
+  const form = event.currentTarget;
+  const button = $('button[type=submit]', form);
+  const status = $('#entryStatus');
+  button.disabled = true; status.textContent = 'Lagrer …';
+  try {
+    const values = new FormData(form);
+    const imageFile = values.get('image');
+    const qrFile = values.get('qrImage');
+    const id = form.dataset.id || crypto.randomUUID();
+    const existing = form.dataset.id ? itemById(form.dataset.id) : null;
+    let imageUrl = '';
+    let qrUrl = '';
+    if (imageFile?.size) imageUrl = await uploadImage(imageFile, id);
+    if (qrFile?.size) qrUrl = await uploadImage(qrFile, `${id}-qr`);
+    const description = values.get('description') || '';
+    const isEvent = values.get('kind') === 'event';
+    const { data: authData, error: authError } = await db.auth.getUser();
+    if (authError || !authData.user) throw new Error('Logg inn på nytt før du publiserer.');
+    const record = { id, owner_id: authData.user.id, title: values.get('title').trim(), subject: values.get('subject').trim(), category: values.get('category'), description, address: values.get('address').trim(), schedule: values.get('schedule').trim(), latitude: values.get('latitude') ? Number(values.get('latitude')) : null, longitude: values.get('longitude') ? Number(values.get('longitude')) : null, image_url: imageUrl || existing?.image_url || null, qr_image_url: qrUrl || existing?.qr_image_url || null, published: true, updated_at: new Date().toISOString() };
+    const table = isEvent ? 'events' : 'offers';
+    if (isEvent) Object.assign(record, { event_date: values.get('eventDate'), event_time: values.get('eventTime'), organizer: values.get('organizer').trim() });
+    const { error } = await db.from(table).upsert(record);
+    if (error) throw error;
+    $('#editorDialog').close();
+    await loadContent();
+    if (isEvent) switchView('events'); else { renderDirectory(); showDetail(publicOffers.find(offer => String(offer.id) === String(id)), 'explore'); }
+  } catch (error) { status.textContent = error.message || 'Kunne ikke lagre. Prøv igjen.'; }
+  finally { button.disabled = false; }
+}
+async function uploadImage(file, id) {
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5*1024*1024) throw new Error('Bruk JPG, PNG eller WebP under 5 MB.');
+  const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+  const path = `${(await db.auth.getUser()).data.user.id}/${id}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await db.storage.from('uploads').upload(path, file, { contentType:file.type, upsert:false });
+  if (error) throw error;
+  return db.storage.from('uploads').getPublicUrl(path).data.publicUrl;
+}
+async function login(event) {
+  event.preventDefault();
+  const status = $('#loginStatus'); status.textContent = 'Logger inn …';
+  if (!db) { status.textContent = 'Innlogging er ikke konfigurert ennå. Se supabase/README.md.'; return; }
+  const { error } = await db.auth.signInWithPassword({ email:$('#loginEmail').value.trim(), password:$('#loginPassword').value });
+  if (error) { status.textContent = 'Kunne ikke logge inn. Sjekk e-post og passord.'; return; }
+  $('#authDialog').close(); $('#loginForm').reset(); updateSession(); await loadContent();
+}
+async function updateSession() {
+  if (!db) return;
+  const { data } = await db.auth.getSession();
+  const isLoggedIn = Boolean(data.session);
+  $('#adminFab').hidden = !isLoggedIn;
+  document.body.dataset.userId = data.session?.user.id || '';
+  $$('.login-open').forEach(button => { button.textContent = isLoggedIn ? 'Logg ut ↗' : 'For arrangører ↗'; });
+  if (!db.auth._ungostensjoListener) {
+    db.auth._ungostensjoListener = true;
+    db.auth.onAuthStateChange((_event, session) => {
+      $('#adminFab').hidden = !session;
+      document.body.dataset.userId = session?.user.id || '';
+      $('.login-open').textContent = session ? 'Logg ut ↗' : 'For arrangører ↗';
+    });
+  }
+}
+function route() {
+  const hash = location.hash;
+  if (hash.startsWith('#tilbud/')) { const id = decodeURIComponent(hash.slice('#tilbud/'.length)); const item = itemById(id); if (item) showDetail(item, 'explore'); else switchView('explore', { keepHash:true }); }
+  else if (hash.startsWith('#utforsk')) { const query = hash.split('?')[1]; const category = new URLSearchParams(query || '').get('category'); if (category) $('#categoryFilter').value = category; switchView('explore', { keepHash:true }); }
+  else if (hash === '#kart') switchView('map', { keepHash:true });
+  else if (hash === '#arrangementer') switchView('events', { keepHash:true });
+  else switchView('home', { keepHash:true });
+}
+renderCategoryTiles();
+$('#categoryFilter').insertAdjacentHTML('beforeend', categoryOptions());
+fillFormCategories();
+if (window.L) createDirectoryMap();
+loadContent();
+setupDatabase();
+if (db) { updateSession(); loadContent(); }
+
+$$('.nav-link').forEach(link => link.addEventListener('click', event => { event.preventDefault(); switchView(link.dataset.page); }));
+$('.brand').addEventListener('click', event => { event.preventDefault(); switchView('home'); });
+$('.menu-toggle').addEventListener('click', () => { const nav = $('.main-nav'); const open = nav.classList.toggle('open'); $('.menu-toggle').setAttribute('aria-expanded', String(open)); });
+$('#searchInput').addEventListener('input', renderDirectory);
+$('#categoryFilter').addEventListener('change', renderDirectory);
+$('#showMapButton').addEventListener('click', () => { switchView('map'); });
+$('#mapFilters').addEventListener('click', event => { const button = event.target.closest('[data-map-filter]'); if (!button) return; activeCategory = button.dataset.mapFilter; renderMapFilters(); createFullMap(); });
+$('#directoryGrid').addEventListener('click', event => { const card = event.target.closest('[data-offer]'); if (card) showDetail(itemById(card.dataset.offer), 'explore'); });
+$('#directoryGrid').addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('[data-offer]')) showDetail(itemById(event.target.dataset.offer), 'explore'); });
+$('#eventGrid').addEventListener('click', event => { const card = event.target.closest('[data-event]'); if (card) showDetail(itemById(card.dataset.event), 'events'); });
+$('#allEventsGrid').addEventListener('click', event => { const card = event.target.closest('[data-event]'); if (card) showDetail(itemById(card.dataset.event), 'events'); });
+$('#eventGrid').addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('[data-event]')) showDetail(itemById(event.target.dataset.event), 'events'); });
+$('#allEventsGrid').addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('[data-event]')) showDetail(itemById(event.target.dataset.event), 'events'); });
+$$('.login-open').forEach(button => button.addEventListener('click', async () => { if (db) { const { data } = await db.auth.getSession(); if (data.session) { await db.auth.signOut(); updateSession(); return; } } $('#loginStatus').textContent = ''; $('#authDialog').showModal(); }));
+$$('[data-close-dialog]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
+$('#loginForm').addEventListener('submit', login);
+$('#entryForm').addEventListener('submit', submitEntry);
+$('#entryForm').elements.kind.addEventListener('change', updateEventFields);
+$('#adminFab').addEventListener('click', () => openEntry());
+window.addEventListener('hashchange', route);
+window.addEventListener('resize', () => { directoryMap?.invalidateSize(); fullMap?.invalidateSize(); });
+route();
