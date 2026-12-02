@@ -39,7 +39,7 @@ let fullMap = null;
 let activeCategory = '';
 let detailReturn = 'explore';
 let authView = 'login';
-const OSTENSJO_BOUNDS = L.latLngBounds([[59.84, 10.76], [59.94, 10.94]]);
+const OSTENSJO_BOUNDS = L.latLngBounds([[59.845, 10.765], [59.935, 10.935]]);
 const views = { home: $('#homePage'), explore: $('#browsePage'), map: $('#mapPage'), events: $('#eventsOnlyPage'), detail: $('#detailPage') };
 
 async function setupDatabase() {
@@ -134,7 +134,7 @@ function updateMarkers(map, items) {
 }
 function createDirectoryMap() {
   if (!window.L || directoryMap) return;
-  directoryMap = L.map('map', { scrollWheelZoom: false, maxBounds: OSTENSJO_BOUNDS, maxBoundsViscosity: 0.9, minZoom: 11 });
+    directoryMap = L.map('map', { scrollWheelZoom: false, maxBounds: OSTENSJO_BOUNDS, maxBoundsViscosity: 1, minZoom: 12 });
   addTiles(directoryMap);
   directoryMap.fitBounds(OSTENSJO_BOUNDS, { padding: [12, 12] });
   updateMarkers(directoryMap, publicOffers);
@@ -146,7 +146,7 @@ function renderMapFilters() {
 function createFullMap() {
   if (!window.L) return;
   if (!fullMap) {
-    fullMap = L.map('fullMap', { maxBounds: OSTENSJO_BOUNDS, maxBoundsViscosity: 0.9, minZoom: 11 });
+    fullMap = L.map('fullMap', { maxBounds: OSTENSJO_BOUNDS, maxBoundsViscosity: 1, minZoom: 12 });
     addTiles(fullMap);
   }
   fullMap.fitBounds(OSTENSJO_BOUNDS, { padding: [16, 16] });
