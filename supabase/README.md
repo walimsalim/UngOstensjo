@@ -19,6 +19,8 @@ Finn verdiene på Supabase-prosjektets **Connect**-side eller under **Project Se
 
 Nettsiden henter disse verdiene fra `/api/config` ved lasting. API-ruta trenger bare den offentlige anon/publishable key-en. I Supabase **Authentication → URL Configuration**, legg til `https://ungostensjo.vercel.app/**` i Redirect URLs, slik at invitasjonslenker og glemt passord sender brukeren tilbake til nettsiden.
 
+Kartgrensen bruker forenklede koordinater fra den administrative OpenStreetMap-relasjonen [Østensjø 1279952](https://www.openstreetmap.org/relation/1279952). Dataene er lagret i `boundary.js` for rask innlasting. © OpenStreetMap-bidragsytere, tilgjengelig under [ODbL](https://www.openstreetmap.org/copyright).
+
 ## 4. Slå av offentlig registrering og inviter arrangører
 
 I Supabase, åpne **Authentication → Providers → Email**, slå av **Allow new users to sign up**. Opprett eller inviter deretter hver arrangør fra **Authentication → Users → Add user**. Ingen registrering er tilgjengelig på den offentlige nettsiden.
