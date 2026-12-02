@@ -145,7 +145,7 @@ function updateMarkers(map, items) {
     group.forEach((item, index) => {
       const base = [Number(item.latitude), Number(item.longitude)];
       const angle = group.length === 2 ? (index === 0 ? Math.PI : 0) : -Math.PI / 2 + (Math.PI * 2 * index / group.length);
-      const spacing = group.length > 1 ? 10 : 0;
+      const spacing = group.length > 1 ? 8 : 0;
       const display = group.length > 1 ? map.layerPointToLatLng(map.latLngToLayerPoint(base).add(L.point(Math.cos(angle) * spacing, Math.sin(angle) * spacing))) : base;
       const marker = L.marker(display, { icon: iconForItem(item), zIndexOffset: index }).addTo(map);
       if (group.length > 1) marker.bindTooltip(escapeHTML(item.title), { direction: 'top', offset: [0, -10] });
