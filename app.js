@@ -46,6 +46,8 @@ const views = { home: $('#homePage'), explore: $('#browsePage'), map: $('#mapPag
 const homeContent = $$('.home-content');
 let selectedCategory = '';
 let currentView = 'home';
+let hoveredOfferId = '';
+let mapPanFrame = 0;
 
 async function setupDatabase() {
   try {
@@ -82,22 +84,26 @@ function renderDirectory() {
   $('#directoryMap').hidden = Boolean(filter);
   $('#directoryGrid').innerHTML = allItems.length ? allItems.map(item => events.includes(item) ? eventCard(item) : offerCard(item)).join('') : '<p class="empty-note">Ingen tilbud funnet. Prøv et annet søk.</p>';
   if (directoryMap) updateMarkers(directoryMap, allItems);
+  applyMapHover(directoryMap, allItems);
 }
 function offerCard(item) {
   const image = imageURL(item);
-  return `<article class="directory-card" tabindex="0" role="link" data-offer="${escapeHTML(item.id)}">${image ? `<img src="${escapeHTML(image)}" alt="" loading="lazy">` : '<div class="directory-placeholder"></div>'}<div class="directory-card-copy"><p class="eyebrow">${escapeHTML(item.category)}</p><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.description || item.subject || '')}</p><small>${escapeHTML(item.address || item.schedule || 'Se tilbudet →')}</small></div></article>`;
+  const mappable = Boolean(item.latitude && item.longitude);
+  return `<article class="directory-card${mappable ? ' map-linked' : ''}" tabindex="0" role="link" data-offer="${escapeHTML(item.id)}"${mappable ? ` data-map-item="${escapeHTML(item.id)}"` : ''}>${image ? `<img src="${escapeHTML(image)}" alt="" loading="lazy">` : '<div class="directory-placeholder"></div>'}<div class="directory-card-copy"><p class="eyebrow">${escapeHTML(item.category)}</p><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.description || item.subject || '')}</p><small>${escapeHTML(item.address || item.schedule || 'Se tilbudet →')}</small></div></article>`;
 }
 function eventCard(event) {
   const image = imageURL(event);
+  const mappable = Boolean(event.latitude && event.longitude);
   const date = event.event_date ? new Intl.DateTimeFormat('no-NO', { day:'numeric', month:'long' }).format(new Date(`${event.event_date}T12:00:00`)) : '';
-  return `<article class="event-card" tabindex="0" role="link" data-event="${escapeHTML(event.id)}">${image ? `<img src="${escapeHTML(image)}" alt="" loading="lazy">` : '<div class="event-placeholder"></div>'}<div class="event-copy"><p class="eyebrow">${escapeHTML(event.category || 'ARRANGEMENT')}</p><h3>${escapeHTML(event.title)}</h3>${event.subject ? `<p>${escapeHTML(event.subject)}</p>` : ''}<div class="event-meta">${date ? `<span>▦ ${escapeHTML(date)}</span>` : ''}${event.event_time ? `<span>◷ ${escapeHTML(event.event_time)}</span>` : ''}${event.address ? `<span>⌖ ${escapeHTML(event.address)}</span>` : ''}</div><p>${escapeHTML(event.organizer || '')}</p></div></article>`;
+  return `<article class="event-card${mappable ? ' map-linked' : ''}" tabindex="0" role="link" data-event="${escapeHTML(event.id)}"${mappable ? ` data-map-item="${escapeHTML(event.id)}"` : ''}>${image ? `<img src="${escapeHTML(image)}" alt="" loading="lazy">` : '<div class="event-placeholder"></div>'}<div class="event-copy"><p class="eyebrow">${escapeHTML(event.category || 'ARRANGEMENT')}</p><h3>${escapeHTML(event.title)}</h3>${event.subject ? `<p>${escapeHTML(event.subject)}</p>` : ''}<div class="event-meta">${date ? `<span>▦ ${escapeHTML(date)}</span>` : ''}${event.event_time ? `<span>◷ ${escapeHTML(event.event_time)}</span>` : ''}${event.address ? `<span>⌖ ${escapeHTML(event.address)}</span>` : ''}</div><p>${escapeHTML(event.organizer || '')}</p></div></article>`;
 }
 function renderEvents() {
   const upcoming = events.filter(event => !event.event_date || event.event_date >= new Date().toISOString().slice(0,10)).sort((a,b) => (a.event_date || '').localeCompare(b.event_date || ''));
   const content = upcoming.length ? upcoming.map(eventCard).join('') : '<p class="empty-note">Ingen nye arrangementer akkurat nå. Sjekk innom igjen snart.</p>';
   $('#eventGrid').innerHTML = content;
   $('#allEventsGrid').innerHTML = content;
-  $('#offerCount').textContent = `${publicOffers.length} tilbud i bydelen`;
+  const offerCount = $('#offerCount');
+  if (offerCount) offerCount.textContent = `${publicOffers.length} tilbud i bydelen`;
   if (currentView === 'explore' || currentView === 'category') renderDirectory();
   if (fullMap) updateMarkers(fullMap, filteredMapItems(activeCategory));
 }
@@ -153,7 +159,12 @@ function markerIcon(category, event = false) {
 }
 function updateMarkers(map, items) {
   if (!window.L || !map) return;
+  if (mapPanFrame) cancelAnimationFrame(mapPanFrame);
+  mapPanFrame = 0;
+  if (map._hoverMarker) { map._hoverMarker.setZIndexOffset(0); map._hoverMarker = null; }
+  const markersById = new Map();
   if (map._markers) map._markers.forEach(marker => marker.remove());
+  map._markersById = new Map();
   if (!map._offerZoomHandler) {
     map._offerZoomHandler = () => {
       if (!map._offerItems || map._refreshingOfferMarkers) return;
@@ -179,6 +190,9 @@ function updateMarkers(map, items) {
     group.forEach((item, index) => {
       const base = [Number(item.latitude), Number(item.longitude)];
       const marker = L.marker(base, { icon: iconForItem(item), zIndexOffset: index }).addTo(map);
+      marker._offerId = String(item.id);
+      marker.on('add', () => marker.getElement()?.classList.toggle('map-highlight', hoveredOfferId === marker._offerId));
+      markersById.set(String(item.id), marker);
       if (group.length === 2) {
         const point = map.project(base, map.getZoom());
         marker.setLatLng(map.unproject(L.point(point.x + (index === 0 ? -5 : 5), point.y), map.getZoom()));
@@ -193,6 +207,38 @@ function updateMarkers(map, items) {
       });
       map._markers.push(marker);
     });
+  });
+  map._markersById = markersById;
+  applyMapHover(map, map._markerItems || items);
+}
+function applyMapHover(map, items = []) {
+  if (!map || !map._markersById) return;
+  const marker = hoveredOfferId ? map._markersById.get(String(hoveredOfferId)) : null;
+  const card = hoveredOfferId ? $(`[data-map-item="${CSS.escape(String(hoveredOfferId))}"]`, $('#directoryGrid')) : null;
+  $$('.map-linked', $('#directoryGrid')).forEach(item => item.classList.toggle('is-map-active', item.dataset.mapItem === hoveredOfferId));
+  if (!marker) {
+    if (map._hoverMarker) {
+      map._hoverMarker.setZIndexOffset(0);
+      map._hoverMarker.getElement()?.classList.remove('map-highlight');
+    }
+    map._hoverMarker = null;
+    return;
+  }
+  if (map._hoverMarker && map._hoverMarker !== marker) {
+    map._hoverMarker.setZIndexOffset(0);
+    map._hoverMarker.getElement()?.classList.remove('map-highlight');
+  }
+  map._hoverMarker = marker;
+  marker.setZIndexOffset(1000);
+  marker.getElement()?.classList.add('map-highlight');
+  if (!card || !map.getContainer().isConnected || $('#directoryMap').hidden) return;
+  if (mapPanFrame) cancelAnimationFrame(mapPanFrame);
+  mapPanFrame = requestAnimationFrame(() => {
+    if (hoveredOfferId !== marker._offerId) return;
+    const padding = { x: Math.min(105, map.getSize().x * 0.26), y: Math.min(90, map.getSize().y * 0.22) };
+    const point = map.latLngToContainerPoint(marker.getLatLng());
+    const target = L.point(map.getSize().x - padding.x, map.getSize().y / 2);
+    if (Math.abs(point.x - target.x) > 14 || Math.abs(point.y - target.y) > 14) map.panTo(marker.getLatLng(), { animate: !window.matchMedia('(prefers-reduced-motion: reduce)').matches, duration: 0.65, easeLinearity: 0.3, noMoveStart: true });
   });
 }
 function createDirectoryMap() {
@@ -473,7 +519,31 @@ $('#searchInput').addEventListener('input', renderDirectory);
 $('#categoryFilter').addEventListener('change', () => { selectedCategory = ''; renderDirectory(); });
 $('#showMapButton').addEventListener('click', () => { switchView('map'); });
 $('#mapFilters').addEventListener('click', event => { const button = event.target.closest('[data-map-filter]'); if (!button) return; activeCategory = button.dataset.mapFilter; renderMapFilters(); createFullMap(); });
-  $('#directoryGrid').addEventListener('click', event => {
+  $('#directoryGrid').addEventListener('mouseover', event => {
+  const card = event.target.closest('[data-map-item]');
+  if (!card || !$('#directoryGrid').contains(card)) return;
+  if (hoveredOfferId === card.dataset.mapItem) return;
+  hoveredOfferId = card.dataset.mapItem;
+  applyMapHover(directoryMap);
+});
+$('#directoryGrid').addEventListener('mouseout', event => {
+  const card = event.target.closest('[data-map-item]');
+  if (!card || card.contains(event.relatedTarget)) return;
+  hoveredOfferId = '';
+  applyMapHover(directoryMap);
+});
+$('#directoryGrid').addEventListener('focusin', event => {
+  const card = event.target.closest('[data-map-item]');
+  if (!card) return;
+  hoveredOfferId = card.dataset.mapItem;
+  applyMapHover(directoryMap);
+});
+$('#directoryGrid').addEventListener('focusout', event => {
+  if (event.relatedTarget?.closest?.('[data-map-item]')) return;
+  hoveredOfferId = '';
+  applyMapHover(directoryMap);
+});
+$('#directoryGrid').addEventListener('click', event => {
     const offer = event.target.closest('[data-offer]');
     const eventCardElement = event.target.closest('[data-event]');
     if (offer) showDetail(itemById(offer.dataset.offer), 'explore');
