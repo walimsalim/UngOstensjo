@@ -132,13 +132,38 @@ function markerIcon(category, event = false) {
 function updateMarkers(map, items) {
   if (!window.L || !map) return;
   if (map._markers) map._markers.forEach(marker => marker.remove());
-  map._markers = items.filter(item => item.latitude && item.longitude).map(item => {
-    const isEvent = events.includes(item);
-    const marker = L.marker([Number(item.latitude), Number(item.longitude)], { icon: markerIcon(item.category, isEvent) }).addTo(map);
-    const label = isEvent ? 'Arrangement' : item.category;
-    marker.bindPopup(`<div class="popup-title">${escapeHTML(item.title)}</div><div class="popup-category">${escapeHTML(label)}</div><button class="popup-link" type="button" data-popup-offer="${escapeHTML(item.id)}">Se tilbud →</button>`);
-    marker.on('popupopen', event => { const button = event.popup.getElement().querySelector('[data-popup-offer]'); button?.addEventListener('click', () => showDetail(item, location.hash.includes('kart') ? 'map' : 'explore')); });
-    return marker;
+  if (map._offerConnectors) map._offerConnectors.forEach(connector => connector.remove());
+  const locatedItems = items.filter(item => item.latitude && item.longitude);
+  const groups = new Map();
+  locatedItems.forEach(item => {
+    const key = `${Number(item.latitude).toFixed(5)},${Number(item.longitude).toFixed(5)}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  });
+  const iconForItem = item => markerIcon(item.category, events.includes(item));
+  map._markers = [];
+  map._offerConnectors = [];
+  groups.forEach(group => {
+    group.forEach((item, index) => {
+      const base = [Number(item.latitude), Number(item.longitude)];
+      const angle = -Math.PI / 2 + (Math.PI * 2 * index / group.length);
+      const distance = group.length > 1 ? 7 + group.length * 2 : 0;
+      const display = group.length > 1 ? map.layerPointToLatLng(map.latLngToLayerPoint(base).add(L.point(Math.cos(angle) * distance, Math.sin(angle) * distance))) : base;
+      const marker = L.marker(display, { icon: iconForItem(item), zIndexOffset: index }).addTo(map);
+      if (group.length > 1) {
+        marker.bindTooltip(escapeHTML(item.title), { direction: 'top', offset: [0, -10] });
+        const connector = L.polyline([base, display], { color: categoryColors[item.category] || '#596b70', weight: 1.5, opacity: 0.8, interactive: false }).addTo(map);
+        map._offerConnectors.push(connector);
+      }
+      const isEvent = events.includes(item);
+      const label = isEvent ? 'Arrangement' : item.category;
+      marker.bindPopup(`<div class="popup-title">${escapeHTML(item.title)}</div><div class="popup-category">${escapeHTML(label)}</div><button class="popup-link" type="button" data-popup-offer="${escapeHTML(item.id)}">${isEvent ? 'Se arrangement →' : 'Se tilbud →'}</button>`);
+      marker.on('popupopen', event => {
+        const button = event.popup.getElement().querySelector(`[data-popup-offer="${CSS.escape(String(item.id))}"]`);
+        button?.addEventListener('click', () => showDetail(item, location.hash.includes('kart') ? 'map' : 'explore'));
+      });
+      map._markers.push(marker);
+    });
   });
 }
 function createDirectoryMap() {
