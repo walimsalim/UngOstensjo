@@ -13,26 +13,26 @@ const categories = [
   { name: 'Vær med og bestem', icon: '◎', description: 'Påvirk tilbudene rundt deg' }
 ];
 const seedOffers = [
-  { id: 'oppsal', title: 'Oppsalklubben', category: 'Steder å være', description: 'Gratis klubb med gaming, matlaging, forming og kafé.', address: 'Vetlandsveien 99, 0685 Oslo', latitude: 59.8914, longitude: 10.8428, schedule: 'Junior tirsdag og torsdag. Ungdom onsdag og fredag.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/oppsalklubben/' },
-  { id: 'boler', title: 'Bøler fritidsklubb', category: 'Steder å være', description: 'Gratis klubb med gaming, klatring, musikkstudio, DJ og leksehjelp.', address: 'Bølerlia 3 A, 0691 Oslo', latitude: 59.8946, longitude: 10.8371, schedule: 'Junior tirsdag og torsdag. Ungdom onsdag og fredag.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/boler-fritidsklubb/' },
-  { id: 'klubb1', title: 'Klubb1 på Manglerud', category: 'Steder å være', description: 'Gaming, dans, hobbyverksted, studio og 3D-print.', address: 'Plogveien 22, 0681 Oslo', latitude: 59.8982, longitude: 10.8156, schedule: 'Junior tirsdag og onsdag. Ungdom mandag, torsdag og fredag.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/klubb1/' },
-  { id: 'stikkontakten', title: 'Stikkontakten Gamingsenter', category: 'Steder å være', description: 'Gaming for ungdom med PC, VR, konsoller og turneringer.', address: 'General Ruges vei 102, 0694 Oslo', latitude: 59.8834, longitude: 10.8604, schedule: 'Se klubbens offisielle informasjon for tider.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/stikkontakten-gamingsenter/' },
-  { id: 'abildso', title: 'Abildsøklubben', category: 'Steder å være', description: 'Gratis klubb med spill, dans og hobbyaktiviteter.', address: 'Enebakkveien 264, 1187 Oslo', latitude: 59.881372, longitude: 10.825395, schedule: 'Sjekk kommunens side for oppdaterte tider.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/abildsoklubben/' },
-  { id: 'deichman-oppsal', title: 'Deichman Oppsal', category: 'Steder å være', description: 'Bibliotek med spillrom, konsoller og arrangementer.', address: 'Vetlandsveien 99–101, 0685 Oslo', latitude: 59.8904, longitude: 10.8418, url: 'https://deichman.no/bibliotekene/oppsal' },
-  { id: 'deichman-boler', title: 'Deichman Bøler', category: 'Steder å være', description: 'Bibliotek og møteplass med arrangementer og verksteder.', address: 'Bølerlia 3C, 0691 Oslo', latitude: 59.8948, longitude: 10.8359, url: 'https://deichman.no/bibliotekene/bøler' },
-  { id: 'manglerud-bad', title: 'Manglerud bad', category: 'Aktiviteter og hobbyer', description: 'Basseng og svømmefasiliteter.', address: 'Plogveien 22, 0681 Oslo', latitude: 59.8973, longitude: 10.817, url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/svommehaller-i-oslo/manglerud-bad/' },
-  { id: 'hfu', title: 'Helsestasjon for ungdom', category: 'Helse og seksualitet', description: 'Gratis helsetilbud for ungdom 12–24 år. Snakk med helsesykepleier.', address: 'Bogerudveien 15, 0692 Oslo', latitude: 59.8757, longitude: 10.8518, url: 'https://www.oslo.kommune.no/helse-og-omsorg/helsetjenester/helsestasjon-og-vaksine/helsestasjon-for-ungdom-hfu/' },
-  { id: 'bua', title: 'BUA Østensjø', category: 'Lån utstyr', description: 'Lån sports- og friluftsutstyr gratis.', latitude: 59.89, longitude: 10.84, url: 'https://www.bua.no/utlansordninger/bua-ostensjo' },
-  { id: 'work', title: '@WORK Østensjø', category: 'Jobb og utdanning', description: 'Informasjon om sommerjobber, deltidsjobber og kurs for ungdom.', url: 'https://www.oslo.kommune.no/jobb-i-oslo-kommune/jobb-til-unge/jobb-til-ungdom-i-bydel-ostensjo/' },
-  { id: 'utekontakten', title: 'Utekontakten Østensjø', category: 'Psykisk helse og støtte', description: 'Råd, støtte og samtaler for ungdom.', url: 'https://www.oslo.kommune.no/helse-og-omsorg/barn-ungdom-og-familie/barnevern-og-foreldreveiledning/utekontakter-i-bydelene/' },
-  { id: 'alarmtelefon', title: 'Alarmtelefonen for barn og unge', category: 'Trygghet og rettigheter', description: 'Døgnåpen, gratis og anonym hjelp: 116 111.', url: 'https://www.116111.no/' },
-  { id: 'ungdomsrad', title: 'Østensjø ungdomsråd', category: 'Vær med og bestem', description: 'Gi innspill til utviklingen av bydelen.', url: 'https://www.oslo.kommune.no/bydeler/bydel-ostensjo/politikk-og-politiske-moter/medvirkningsrad-i-bydel-ostensjo/ostensjo-ungdomsrad/' }
+  { id: 'oppsal', title: 'Oppsalklubben', category: 'Steder å være', description: 'Fritidsklubb for barn og ungdom i Østensjø. Se Bydel Østensjøs nettside for aktiviteter og tilbud.', address: 'Vetlandsveien 99, 0685 Oslo', latitude: 59.894173, longitude: 10.842007, schedule: 'Se kommunens side for gjeldende klubbkvelder.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/oppsalklubben/' },
+  { id: 'boler', title: 'Bøler fritidsklubb', category: 'Steder å være', description: 'Aktivitetstilbud for barn og ungdom. Se Bydel Østensjøs nettside for aktiviteter og tilbud.', address: 'Bølerlia 3 A, 0691 Oslo', latitude: 59.882805, longitude: 10.844006, schedule: 'Se kommunens side for gjeldende klubbkvelder.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/boler-fritidsklubb/' },
+  { id: 'klubb1', title: 'Klubb1 på Manglerud', category: 'Steder å være', description: 'Fritidstilbud primært for barn og ungdom fra Abildsø, Høyenhall og Manglerud. Se kommunens nettside for innholdet i tilbudet.', address: 'Plogveien 22, 0681 Oslo', latitude: 59.895848, longitude: 10.826207, schedule: 'Se kommunens side for gjeldende klubbkvelder.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/klubb1/' },
+  { id: 'stikkontakten', title: 'Stikkontakten Gamingsenter', category: 'Steder å være', description: 'Gamingtilbud for barn og unge. Se Bydel Østensjøs nettside for spill, utstyr og tilbud.', address: 'General Ruges vei 102, 0694 Oslo', latitude: 59.869678, longitude: 10.848343, schedule: 'Se kommunens side for gjeldende åpningstider.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/stikkontakten-gamingsenter/' },
+  { id: 'abildso', title: 'Abildsøklubben', category: 'Steder å være', description: 'Rusfritt aktivitetstilbud for barn fra 5. til 7. klasse.', address: 'Enebakkveien 264, 1187 Oslo', latitude: 59.881372, longitude: 10.825395, schedule: 'Se kommunens side for gjeldende klubbkvelder.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/abildsoklubben/' },
+  { id: 'deichman-oppsal', title: 'Deichman Oppsal', category: 'Steder å være', description: 'Bibliotek på Oppsal senter. Se bibliotekets side for tilbud, åpningstider og arrangementer.', address: 'Vetlandsveien 101, 0685 Oslo', latitude: 59.89413, longitude: 10.842276, url: 'https://deichman.no/bibliotekene/oppsal' },
+  { id: 'deichman-boler', title: 'Deichman Bøler', category: 'Steder å være', description: 'Bibliotek på Bøler senter. Se bibliotekets side for tilbud, åpningstider og arrangementer.', address: 'Bølerlia 3C, 0691 Oslo', latitude: 59.882629, longitude: 10.844305, url: 'https://deichman.no/bibliotekene/bøler' },
+  { id: 'manglerud-bad', title: 'Manglerud bad', category: 'Aktiviteter og hobbyer', description: 'Kommunalt svømmeanlegg. Se kommunens side for basseng, åpningstider og inngangsbilletter.', address: 'Plogveien 22, 0681 Oslo', latitude: 59.895848, longitude: 10.826207, url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/svommehaller-i-oslo/manglerud-bad/' },
+  { id: 'hfu', title: 'Helsestasjon for ungdom', category: 'Helse og seksualitet', description: 'Gratis helsetilbud for ungdom 12–24 år. Snakk med helsesykepleier.', address: 'Bogerudveien 15, 0692 Oslo', latitude: 59.878125, longitude: 10.837502, url: 'https://www.oslo.kommune.no/helse-og-omsorg/helsetjenester/helsestasjon-og-vaksine/helsestasjon-for-ungdom-hfu/' },
+  { id: 'bua', title: 'BUA Østensjø', category: 'Lån utstyr', description: 'Lån sports- og friluftsutstyr gratis. Sjekk BUA for utlånssted, utstyr og åpningstider før du drar.', latitude: null, longitude: null, url: 'https://www.bua.no/finn-bua' },
+  { id: 'work', title: '@WORK Østensjø', category: 'Jobb og utdanning', description: 'Jobbtiltak for ungdom 14–19 år som bor i bydelen. Tilbyr deltidsjobber, sommerjobber og kurs i jobbsøking, personlig økonomi og entreprenørskap. Kurstilbud kan også brukes av ungdom opptil 26 år.', url: 'https://www.oslo.kommune.no/jobb-i-oslo-kommune/jobb-til-unge/jobb-til-ungdom-i-bydel-ostensjo/', latitude: null, longitude: null },
+  { id: 'utekontakten', title: 'Utekontakten Østensjø', category: 'Psykisk helse og støtte', description: 'Oppsøkende hjelp for ungdom 10–23 år. Utekontakten møter ungdom der de er, på dagtid og kveldstid. Ta kontakt direkte for avtale.', url: 'https://www.oslo.kommune.no/helse-og-omsorg/barn-ungdom-og-familie/barnevern-og-foreldreveiledning/utekontakter-i-bydelene/' },
+  { id: 'alarmtelefon', title: 'Alarmtelefonen for barn og unge', category: 'Trygghet og rettigheter', description: 'Gratis og anonym hjelp når barn og unge opplever vold, overgrep eller andre vanskelige situasjoner. Døgnåpen telefon: 116 111.', url: 'https://www.116111.no/' },
+  { id: 'ungdomsrad', title: 'Østensjø ungdomsråd', category: 'Vær med og bestem', description: 'Gi innspill til utviklingen av bydelen. Se kommunens side for møteinformasjon og hvordan du kan delta.', url: 'https://www.oslo.kommune.no/bydeler/bydel-ostensjo/politikk-og-politiske-moter/medvirkningsrad-i-bydel-ostensjo/ostensjo-ungdomsrad/' },
+
 ];
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
 const publicOffers = [...seedOffers];
-Object.assign(publicOffers.find(offer => offer.id === 'abildso'), { latitude: 59.881372, longitude: 10.825395 });
 let events = [];
 let db = null;
 let directoryMap = null;
@@ -121,25 +121,31 @@ function showDetail(item, returnPage = 'explore') {
   history.replaceState(null, '', `#tilbud/${encodeURIComponent(item.id)}`);
   switchView('detail', { keepHash: true });
 }
-function filteredMapItems(category = '') { return publicOffers.filter(item => item.latitude && item.longitude && (!category || item.category === category)); }
-function markerIcon() { return L.divIcon({ className: '', html: '<span class="marker-dot"></span>', iconSize:[20,20], iconAnchor:[10,18] }); }
+function filteredMapItems(category = '') { return [...publicOffers, ...events].filter(item => item.latitude && item.longitude && (!category || item.category === category)); }
+const categoryColors = { 'Steder å være':'#315c9c', 'Aktiviteter og hobbyer':'#a75218', 'Arrangementer og ferie':'#bc4663', 'Jobb og utdanning':'#4d6b43', 'Helse og seksualitet':'#a13e58', 'Psykisk helse og støtte':'#674b8c', 'Trygghet og rettigheter':'#365465', 'Lån utstyr':'#15827b', 'Søk støtte':'#956412', 'Vær med og bestem':'#755344' };
+function markerIcon(category, event = false) {
+  const color = event ? categoryColors['Arrangementer og ferie'] : categoryColors[category] || '#596b70';
+  return L.divIcon({ className: '', html: `<span class="marker-dot${event ? ' event-marker' : ''}" style="--marker-color:${color}"></span>`, iconSize:[20,20], iconAnchor:[10,18] });
+}
 function updateMarkers(map, items) {
   if (!window.L || !map) return;
   if (map._markers) map._markers.forEach(marker => marker.remove());
   map._markers = items.filter(item => item.latitude && item.longitude).map(item => {
-    const marker = L.marker([Number(item.latitude), Number(item.longitude)], { icon: markerIcon() }).addTo(map);
-    marker.bindPopup(`<div class="popup-title">${escapeHTML(item.title)}</div><div class="popup-category">${escapeHTML(item.category)}</div><button class="popup-link" type="button" data-popup-offer="${escapeHTML(item.id)}">Se tilbud →</button>`);
+    const isEvent = events.includes(item);
+    const marker = L.marker([Number(item.latitude), Number(item.longitude)], { icon: markerIcon(item.category, isEvent) }).addTo(map);
+    const label = isEvent ? 'Arrangement' : item.category;
+    marker.bindPopup(`<div class="popup-title">${escapeHTML(item.title)}</div><div class="popup-category">${escapeHTML(label)}</div><button class="popup-link" type="button" data-popup-offer="${escapeHTML(item.id)}">Se tilbud →</button>`);
     marker.on('popupopen', event => { const button = event.popup.getElement().querySelector('[data-popup-offer]'); button?.addEventListener('click', () => showDetail(item, location.hash.includes('kart') ? 'map' : 'explore')); });
     return marker;
   });
 }
 function createDirectoryMap() {
   if (!window.L || directoryMap) return;
-    directoryMap = L.map('map', { scrollWheelZoom: false, maxBounds: OSTENSJO_BOUNDS, maxBoundsViscosity: 1, minZoom: 12 });
+  directoryMap = L.map('map', { scrollWheelZoom: false, maxBounds: OSTENSJO_BOUNDS, maxBoundsViscosity: 1, minZoom: 12 });
   addTiles(directoryMap);
   addBoroughBoundary(directoryMap);
   directoryMap.fitBounds(OSTENSJO_BOUNDS, { padding: [12, 12] });
-  updateMarkers(directoryMap, publicOffers);
+  updateMarkers(directoryMap, [...publicOffers, ...events]);
 }
 function addTiles(map) { L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'&copy; OpenStreetMap' }).addTo(map); }
 function addBoroughBoundary(map) {
@@ -147,7 +153,9 @@ function addBoroughBoundary(map) {
   L.polyline(OSTENSJO_BOUNDARY, { color: '#d13f3f', weight: 3, opacity: 0.95, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
 }
 function renderMapFilters() {
-  $('#mapFilters').innerHTML = `<button class="map-filter ${!activeCategory?'active':''}" type="button" data-map-filter="">Alle</button>` + categories.map(item => `<button class="map-filter ${activeCategory === item.name?'active':''}" type="button" data-map-filter="${escapeHTML(item.name)}">${escapeHTML(item.name)}</button>`).join('');
+  const mapCategories = [...new Set([...publicOffers, ...events].filter(item => item.latitude && item.longitude).map(item => item.category))];
+  $('#mapFilters').innerHTML = `<button class="map-filter ${!activeCategory?'active':''}" type="button" data-map-filter="">Alle</button>` + mapCategories.map(name => `<button class="map-filter ${activeCategory === name?'active':''}" type="button" data-map-filter="${escapeHTML(name)}"><span class="legend-dot" style="--marker-color:${categoryColors[name] || '#596b70'}"></span>${escapeHTML(name)}</button>`).join('');
+  $('#mapLegend').innerHTML = `<span class="legend-item"><span class="legend-dot event-marker" style="--marker-color:${categoryColors['Arrangementer og ferie']}"></span>Arrangementer</span>` + mapCategories.map(name => `<span class="legend-item"><span class="legend-dot" style="--marker-color:${categoryColors[name] || '#596b70'}"></span>${escapeHTML(name)}</span>`).join('');
 }
 function createFullMap() {
   if (!window.L) return;
@@ -163,11 +171,20 @@ function loadSeedEvents() { events = []; renderEvents(); }
 async function loadContent() {
   if (!db) { loadSeedEvents(); return; }
   const { data, error } = await db.from('offers').select('*').eq('published', true).order('title');
-  if (!error && data) { publicOffers.splice(0, publicOffers.length, ...seedOffers.filter(item => !data.some(row => row.id === item.id)), ...data); }
+  if (!error && data) {
+    const savedById = new Map(data.map(row => [row.id, row]));
+    const correctedSeedIds = new Set(['oppsal','boler','klubb1','stikkontakten','abildso','deichman-oppsal','deichman-boler','manglerud-bad','hfu']);
+    const offers = seedOffers.map(item => correctedSeedIds.has(item.id) ? { ...item, ...savedById.get(item.id), latitude: item.latitude, longitude: item.longitude } : savedById.get(item.id) || item);
+    const customOffers = data.filter(item => !correctedSeedIds.has(item.id));
+    publicOffers.splice(0, publicOffers.length, ...offers, ...customOffers.filter(item => !offers.some(offer => offer.id === item.id)));
+  }
   const result = await db.from('events').select('*').eq('published', true).gte('event_date', new Date().toISOString().slice(0,10)).order('event_date');
   events = !result.error && result.data ? result.data : [];
+  events.forEach(event => { event.category = 'Arrangementer og ferie'; });
   renderEvents();
-  if (directoryMap) updateMarkers(directoryMap, publicOffers);
+  renderMapFilters();
+  if (directoryMap) updateMarkers(directoryMap, [...publicOffers, ...events]);
+  if (fullMap) updateMarkers(fullMap, filteredMapItems(activeCategory));
 }
 function bytesToBase64(file) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(',')[1]); reader.onerror = reject; reader.readAsDataURL(file); }); }
 function fillFormCategories(selected = '') { const select = $('#entryForm [name=category]'); select.innerHTML = categoryOptions(); if (selected) select.value = selected; }
@@ -280,7 +297,6 @@ async function login(event) {
     $('#confirmPassword').value = '';
     document.body.dataset.authFlow = '';
     setAuthView('login');
-    status.textContent = 'Passordet er lagret. Logg inn med e-postadressen og det nye passordet.';
     await db.auth.signOut();
     status.textContent = 'Passordet er lagret. Logg inn med e-postadressen og det nye passordet.';
     } catch { status.textContent = 'Noe gikk galt. Prøv invitasjonslenken på nytt.'; }
@@ -360,7 +376,8 @@ function route() {
   else if (hash === '#arrangementer') switchView('events', { keepHash:true });
   else switchView('home', { keepHash:true });
 }
-renderCategoryTiles();
+  renderCategoryTiles();
+  renderMapFilters();
 $('#categoryFilter').insertAdjacentHTML('beforeend', categoryOptions());
 fillFormCategories();
 if (window.L) createDirectoryMap();
