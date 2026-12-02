@@ -43,6 +43,9 @@ let detailReturn = 'explore';
 let authView = 'login';
 const OSTENSJO_BOUNDS = L.latLngBounds([[59.845, 10.765], [59.935, 10.935]]);
 const views = { home: $('#homePage'), explore: $('#browsePage'), map: $('#mapPage'), events: $('#eventsOnlyPage'), detail: $('#detailPage') };
+const homeContent = $$('.home-content');
+let selectedCategory = '';
+let currentView = 'home';
 
 async function setupDatabase() {
   try {
@@ -66,14 +69,21 @@ function captureAuthTokensFromHash() {
 }
 function categoryOptions() { return categories.map(category => `<option value="${escapeHTML(category.name)}">${escapeHTML(category.name)}</option>`).join(''); }
 function renderCategoryTiles() {
-  $('#categoryGrid').innerHTML = categories.map((category, index) => `<a class="category-card" href="#utforsk?category=${encodeURIComponent(category.name)}"><span class="category-icon" aria-hidden="true">${category.icon}</span><strong>${escapeHTML(category.name)}</strong><small>${escapeHTML(category.description)}</small><span class="category-arrow" aria-hidden="true">↗</span></a>`).join('');
+  $('#categoryGrid').innerHTML = categories.map(category => `<a class="category-card" href="#kategori/${encodeURIComponent(category.name)}"><span class="category-icon" aria-hidden="true">${category.icon}</span><strong>${escapeHTML(category.name)}</strong><small>${escapeHTML(category.description)}</small><span class="category-arrow" aria-hidden="true">↗</span></a>`).join('');
 }
 function renderDirectory() {
   const query = $('#searchInput').value.trim().toLocaleLowerCase('no');
-  const filter = $('#categoryFilter').value;
+  const filter = selectedCategory || $('#categoryFilter').value;
   const list = publicOffers.filter(item => (!filter || item.category === filter) && (!query || `${item.title} ${item.category} ${item.description || ''} ${item.address || ''}`.toLocaleLowerCase('no').includes(query)));
   $('#browseTitle').textContent = filter || (query ? 'Søkeresultater' : 'Utforsk tilbud');
-  $('#directoryGrid').innerHTML = list.length ? list.map(offerCard).join('') : '<p class="empty-note">Ingen tilbud funnet. Prøv et annet søk.</p>';
+  $('#categoryFilter').value = filter;
+  $('#directoryMap').hidden = Boolean(filter);
+  if (selectedCategory && !list.length) {
+    const category = categories.find(item => item.name === selectedCategory);
+    $('#directoryGrid').innerHTML = `<div class="category-intro"><span class="category-icon" aria-hidden="true">${category?.icon || '◎'}</span><div><p class="eyebrow">${escapeHTML(category?.name || selectedCategory)}</p><p>${escapeHTML(category?.description || 'Tilbud og hjelpetjenester i Østensjø.')}</p></div></div><p class="empty-note">Det er ingen registrerte tilbud i denne kategorien ennå. Se alle tilbud eller ta en titt på kartet.</p><a class="button button-outline" href="#utforsk">Se alle tilbud →</a>`;
+  } else {
+    $('#directoryGrid').innerHTML = list.length ? list.map(offerCard).join('') : '<p class="empty-note">Ingen tilbud funnet. Prøv et annet søk.</p>';
+  }
   if (directoryMap) updateMarkers(directoryMap, list);
 }
 function offerCard(item) {
@@ -94,16 +104,29 @@ function renderEvents() {
   if (fullMap) updateMarkers(fullMap, filteredMapItems(activeCategory));
 }
 function switchView(name, options = {}) {
-  const page = name === 'events' ? 'events' : name === 'map' ? 'map' : name === 'explore' ? 'explore' : 'home';
+  const page = name === 'events' ? 'events' : name === 'map' ? 'map' : name === 'explore' || name === 'category' ? 'explore' : 'home';
+  currentView = name;
+  const isHome = name === 'home';
+  homeContent.forEach(section => { section.hidden = !isHome; });
   Object.values(views).forEach(view => { view.hidden = true; });
-  if (name === 'detail') { views.detail.hidden = false; } else { views[page].hidden = false; }
+  views.home.hidden = !isHome;
+  if (name === 'detail') views.detail.hidden = false;
+  else if (!isHome) views[page].hidden = false;
   $$('.nav-link').forEach(link => link.classList.toggle('active', link.dataset.page === page));
   $('.main-nav').classList.remove('open');
   $('.menu-toggle').setAttribute('aria-expanded','false');
-  if (name === 'explore') { renderDirectory(); setTimeout(() => directoryMap?.invalidateSize(), 80); }
+  if (name === 'explore' || name === 'category') {
+    selectedCategory = name === 'category' ? selectedCategory : '';
+    renderDirectory();
+    setTimeout(() => directoryMap?.invalidateSize(), 80);
+  }
   if (name === 'map') { renderMapFilters(); createFullMap(); setTimeout(() => fullMap?.invalidateSize(), 80); }
-  if (!options.keepHash) history.replaceState(null, '', name === 'home' ? '#hjem' : name === 'detail' ? location.hash : `#${page === 'explore' ? 'utforsk' : page === 'events' ? 'arrangementer' : 'kart'}`);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (!options.keepHash) {
+    if (name === 'detail') history.replaceState(null, '', location.hash);
+    else if (name === 'category') history.replaceState(null, '', `#kategori/${encodeURIComponent(selectedCategory)}`);
+    else history.replaceState(null, '', `#${page === 'explore' ? 'utforsk' : page === 'events' ? 'arrangementer' : page === 'map' ? 'kart' : 'hjem'}`);
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 function itemById(id) { return publicOffers.find(item => String(item.id) === String(id)) || events.find(item => String(item.id) === String(id)); }
 function showDetail(item, returnPage = 'explore') {
@@ -116,8 +139,8 @@ function showDetail(item, returnPage = 'explore') {
   const isEvent = Boolean(item.event_date || item.organizer);
   const ownsItem = Boolean(item.owner_id && document.body.dataset.userId === item.owner_id);
   const date = item.event_date ? new Intl.DateTimeFormat('no-NO', { day:'numeric', month:'long', year:'numeric' }).format(new Date(`${item.event_date}T12:00:00`)) : '';
-  $('#detailPage').innerHTML = `<button class="detail-back" type="button">← Tilbake til ${returnPage === 'map' ? 'kartet' : returnPage === 'events' ? 'arrangementer' : 'tilbud'}</button><div class="detail-hero">${image ? `<img class="detail-image" src="${escapeHTML(image)}" alt="">` : '<div class="detail-image"></div>'}<div class="detail-copy"><p class="eyebrow">${escapeHTML(item.category || 'ARRANGEMENT')}</p><h1>${escapeHTML(item.title)}</h1>${item.subject ? `<p class="detail-subject">${escapeHTML(item.subject)}</p>` : ''}<div class="detail-description">${description}</div>${qrImage}<div class="detail-facts">${item.address ? `<p><strong>Sted</strong>${escapeHTML(item.address)}</p>` : ''}${date ? `<p><strong>Dato</strong>${escapeHTML(date)}</p>` : ''}${item.event_time ? `<p><strong>Tid</strong>${escapeHTML(item.event_time)}</p>` : ''}${item.schedule ? `<p><strong>Timeplan</strong>${escapeHTML(item.schedule)}</p>` : ''}${item.organizer ? `<p><strong>Arrangør</strong>${escapeHTML(item.organizer)}</p>` : ''}</div><div class="detail-actions">${safeUrl ? `<a class="button button-dark" href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer">Mer informasjon ↗</a>` : ''}${item.latitude && item.longitude ? `<a class="button button-outline" href="https://www.openstreetmap.org/directions?to=${encodeURIComponent(item.latitude)},${encodeURIComponent(item.longitude)}" target="_blank" rel="noopener noreferrer">Veibeskrivelse ↗</a>` : ''}${ownsItem ? `<button type="button" class="button button-outline" data-edit-offer="${escapeHTML(item.id)}" data-kind="${isEvent ? 'event' : 'place'}">Rediger informasjon</button>` : ''}</div></div></div>`;
-  $('#detailPage .detail-back').addEventListener('click', () => switchView(detailReturn));
+  $('#detailPage').innerHTML = `<button class="page-back" type="button" data-home-back>← Til hjem</button><div class="detail-hero">${image ? `<img class="detail-image" src="${escapeHTML(image)}" alt="">` : '<div class="detail-image"></div>'}<div class="detail-copy"><p class="eyebrow">${escapeHTML(item.category || 'ARRANGEMENT')}</p><h1>${escapeHTML(item.title)}</h1>${item.subject ? `<p class="detail-subject">${escapeHTML(item.subject)}</p>` : ''}<div class="detail-description">${description}</div>${qrImage}<div class="detail-facts">${item.address ? `<p><strong>Sted</strong>${escapeHTML(item.address)}</p>` : ''}${date ? `<p><strong>Dato</strong>${escapeHTML(date)}</p>` : ''}${item.event_time ? `<p><strong>Tid</strong>${escapeHTML(item.event_time)}</p>` : ''}${item.schedule ? `<p><strong>Timeplan</strong>${escapeHTML(item.schedule)}</p>` : ''}${item.organizer ? `<p><strong>Arrangør</strong>${escapeHTML(item.organizer)}</p>` : ''}</div><div class="detail-actions">${safeUrl ? `<a class="button button-dark" href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer">Mer informasjon ↗</a>` : ''}${item.latitude && item.longitude ? `<a class="button button-outline" href="https://www.openstreetmap.org/directions?to=${encodeURIComponent(item.latitude)},${encodeURIComponent(item.longitude)}" target="_blank" rel="noopener noreferrer">Veibeskrivelse ↗</a>` : ''}${ownsItem ? `<button type="button" class="button button-outline" data-edit-offer="${escapeHTML(item.id)}" data-kind="${isEvent ? 'event' : 'place'}">Rediger informasjon</button>` : ''}</div></div></div>`;
+  $('#detailPage [data-home-back]').addEventListener('click', () => { selectedCategory = ''; switchView('home'); });
   const edit = $('#detailPage [data-edit-offer]');
   if (edit) edit.addEventListener('click', () => openEntry(item, edit.dataset.kind));
   history.replaceState(null, '', `#tilbud/${encodeURIComponent(item.id)}`);
@@ -404,7 +427,8 @@ async function updateSession() {
 function route() {
   const hash = location.hash;
   if (hash.startsWith('#tilbud/')) { const id = decodeURIComponent(hash.slice('#tilbud/'.length)); const item = itemById(id); if (item) showDetail(item, 'explore'); else switchView('explore', { keepHash:true }); }
-  else if (hash.startsWith('#utforsk')) { const query = hash.split('?')[1]; const category = new URLSearchParams(query || '').get('category'); if (category) $('#categoryFilter').value = category; switchView('explore', { keepHash:true }); }
+  else if (hash.startsWith('#kategori/')) { selectedCategory = decodeURIComponent(hash.slice('#kategori/'.length)); switchView('category', { keepHash:true }); }
+  else if (hash === '#utforsk') { selectedCategory = ''; switchView('explore', { keepHash:true }); }
   else if (hash === '#kart') switchView('map', { keepHash:true });
   else if (hash === '#arrangementer') switchView('events', { keepHash:true });
   else switchView('home', { keepHash:true });
@@ -442,11 +466,12 @@ setupDatabase().then(async () => {
   loadContent();
 });
 
-$$('.nav-link').forEach(link => link.addEventListener('click', event => { event.preventDefault(); switchView(link.dataset.page); }));
-$('.brand').addEventListener('click', event => { event.preventDefault(); switchView('home'); });
+$$('.nav-link').forEach(link => link.addEventListener('click', event => { event.preventDefault(); selectedCategory = ''; switchView(link.dataset.page); }));
+$$('[data-home-back]').forEach(button => button.addEventListener('click', () => { selectedCategory = ''; switchView('home'); }));
+$$('.brand').forEach(link => link.addEventListener('click', event => { event.preventDefault(); selectedCategory = ''; switchView('home'); }));
 $('.menu-toggle').addEventListener('click', () => { const nav = $('.main-nav'); const open = nav.classList.toggle('open'); $('.menu-toggle').setAttribute('aria-expanded', String(open)); });
 $('#searchInput').addEventListener('input', renderDirectory);
-$('#categoryFilter').addEventListener('change', renderDirectory);
+$('#categoryFilter').addEventListener('change', () => { selectedCategory = ''; renderDirectory(); });
 $('#showMapButton').addEventListener('click', () => { switchView('map'); });
 $('#mapFilters').addEventListener('click', event => { const button = event.target.closest('[data-map-filter]'); if (!button) return; activeCategory = button.dataset.mapFilter; renderMapFilters(); createFullMap(); });
 $('#directoryGrid').addEventListener('click', event => { const card = event.target.closest('[data-offer]'); if (card) showDetail(itemById(card.dataset.offer), 'explore'); });
