@@ -75,16 +75,13 @@ function renderDirectory() {
   const query = $('#searchInput').value.trim().toLocaleLowerCase('no');
   const filter = selectedCategory || $('#categoryFilter').value;
   const list = publicOffers.filter(item => (!filter || item.category === filter) && (!query || `${item.title} ${item.category} ${item.description || ''} ${item.address || ''}`.toLocaleLowerCase('no').includes(query)));
-  $('#browseTitle').textContent = filter || (query ? 'Søkeresultater' : 'Utforsk tilbud');
+  const eventList = events.filter(item => !item.event_date || item.event_date >= new Date().toISOString().slice(0, 10)).filter(item => (!query || `${item.title} ${item.category || ''} ${item.subject || ''} ${item.description || ''} ${item.address || ''} ${item.organizer || ''}`.toLocaleLowerCase('no').includes(query)));
+  const allItems = [...list, ...eventList];
+  $('#browseTitle').textContent = filter || (query ? 'Søkeresultater' : 'Utforsk alle tilbud');
   $('#categoryFilter').value = filter;
   $('#directoryMap').hidden = Boolean(filter);
-  if (selectedCategory && !list.length) {
-    const category = categories.find(item => item.name === selectedCategory);
-    $('#directoryGrid').innerHTML = `<div class="category-intro"><span class="category-icon" aria-hidden="true">${category?.icon || '◎'}</span><div><p class="eyebrow">${escapeHTML(category?.name || selectedCategory)}</p><p>${escapeHTML(category?.description || 'Tilbud og hjelpetjenester i Østensjø.')}</p></div></div><p class="empty-note">Det er ingen registrerte tilbud i denne kategorien ennå. Se alle tilbud eller ta en titt på kartet.</p><a class="button button-outline" href="#utforsk">Se alle tilbud →</a>`;
-  } else {
-    $('#directoryGrid').innerHTML = list.length ? list.map(offerCard).join('') : '<p class="empty-note">Ingen tilbud funnet. Prøv et annet søk.</p>';
-  }
-  if (directoryMap) updateMarkers(directoryMap, list);
+  $('#directoryGrid').innerHTML = allItems.length ? allItems.map(item => events.includes(item) ? eventCard(item) : offerCard(item)).join('') : '<p class="empty-note">Ingen tilbud funnet. Prøv et annet søk.</p>';
+  if (directoryMap) updateMarkers(directoryMap, allItems);
 }
 function offerCard(item) {
   const image = imageURL(item);
@@ -101,6 +98,7 @@ function renderEvents() {
   $('#eventGrid').innerHTML = content;
   $('#allEventsGrid').innerHTML = content;
   $('#offerCount').textContent = `${publicOffers.length} tilbud i bydelen`;
+  if (currentView === 'explore' || currentView === 'category') renderDirectory();
   if (fullMap) updateMarkers(fullMap, filteredMapItems(activeCategory));
 }
 function switchView(name, options = {}) {
@@ -117,6 +115,7 @@ function switchView(name, options = {}) {
   $('.menu-toggle').setAttribute('aria-expanded','false');
   if (name === 'explore' || name === 'category') {
     selectedCategory = name === 'category' ? selectedCategory : '';
+    $('#categoryFilter').value = selectedCategory;
     renderDirectory();
     setTimeout(() => directoryMap?.invalidateSize(), 80);
   }
@@ -474,8 +473,17 @@ $('#searchInput').addEventListener('input', renderDirectory);
 $('#categoryFilter').addEventListener('change', () => { selectedCategory = ''; renderDirectory(); });
 $('#showMapButton').addEventListener('click', () => { switchView('map'); });
 $('#mapFilters').addEventListener('click', event => { const button = event.target.closest('[data-map-filter]'); if (!button) return; activeCategory = button.dataset.mapFilter; renderMapFilters(); createFullMap(); });
-$('#directoryGrid').addEventListener('click', event => { const card = event.target.closest('[data-offer]'); if (card) showDetail(itemById(card.dataset.offer), 'explore'); });
-$('#directoryGrid').addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('[data-offer]')) showDetail(itemById(event.target.dataset.offer), 'explore'); });
+  $('#directoryGrid').addEventListener('click', event => {
+    const offer = event.target.closest('[data-offer]');
+    const eventCardElement = event.target.closest('[data-event]');
+    if (offer) showDetail(itemById(offer.dataset.offer), 'explore');
+    else if (eventCardElement) showDetail(itemById(eventCardElement.dataset.event), 'explore');
+  });
+  $('#directoryGrid').addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return;
+    const card = event.target.closest('[data-offer], [data-event]');
+    if (card) showDetail(itemById(card.dataset.offer || card.dataset.event), 'explore');
+  });
 $('#eventGrid').addEventListener('click', event => { const card = event.target.closest('[data-event]'); if (card) showDetail(itemById(card.dataset.event), 'events'); });
 $('#allEventsGrid').addEventListener('click', event => { const card = event.target.closest('[data-event]'); if (card) showDetail(itemById(card.dataset.event), 'events'); });
 $('#eventGrid').addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('[data-event]')) showDetail(itemById(event.target.dataset.event), 'events'); });
