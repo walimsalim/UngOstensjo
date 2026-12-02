@@ -23,7 +23,14 @@ Nettsiden henter disse verdiene fra `/api/config` ved lasting. API-ruta trenger 
 
 I Supabase, åpne **Authentication → Providers → Email**, slå av **Allow new users to sign up**. Opprett eller inviter deretter hver arrangør fra **Authentication → Users → Add user**. Ingen registrering er tilgjengelig på den offentlige nettsiden.
 
-Hver konto kan bare redigere tilbud og arrangementer som har kontoens bruker-ID som `owner_id`. Det holder publisering av egne tilbud adskilt mellom arrangørene.
+Etter at hver arrangør er opprettet, godkjenn kontoen fra **SQL Editor** med dens e-postadresse. Kjør denne setningen separat per arrangør:
+
+```sql
+insert into public.organizers (user_id)
+select id from auth.users where email = 'arrangør@eksempel.no';
+```
+
+Bare kontoer i `organizers` får publisere. Hver arrangør kan bare redigere tilbud og arrangementer som har kontoens bruker-ID som `owner_id`. Deaktiver en arrangør ved å slette vedkommendes rad i `public.organizers`.
 
 ## 5. Kjør appen på nytt
 

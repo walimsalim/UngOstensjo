@@ -1,4 +1,5 @@
 const CONFIG = { supabaseUrl: '', supabaseAnonKey: '' };
+const ORGANIZER_ONLY = false;
 const categories = [
   { name: 'Steder å være', icon: '⌂', description: 'Klubber og møteplasser' },
   { name: 'Aktiviteter og hobbyer', icon: '✳', description: 'Finn noe du liker' },
@@ -185,6 +186,10 @@ async function submitEntry(event) {
     const table = isEvent ? 'events' : 'offers';
     if (isEvent) Object.assign(record, { event_date: values.get('eventDate'), event_time: values.get('eventTime'), organizer: values.get('organizer').trim() });
     if (existing && existing.owner_id !== authData.user.id) throw new Error('Du kan bare redigere innhold du selv har publisert.');
+    if (ORGANIZER_ONLY) {
+      const { data: organizer, error: organizerError } = await db.from('organizers').select('user_id').eq('user_id', authData.user.id).maybeSingle();
+      if (organizerError || !organizer) throw new Error('Kontoen din har ikke tilgang til å publisere.');
+    }
     const { error } = await db.from(table).upsert(record);
     if (error) throw error;
     $('#editorDialog').close();
@@ -207,7 +212,18 @@ async function login(event) {
   if (!db) { status.textContent = 'Innlogging er ikke konfigurert ennå. Se supabase/README.md.'; return; }
   const { error } = await db.auth.signInWithPassword({ email:$('#loginEmail').value.trim(), password:$('#loginPassword').value });
   if (error) { status.textContent = 'Kunne ikke logge inn. Sjekk e-post og passord.'; return; }
+  const { data } = await db.auth.getUser();
+  if (!data.user || !await isActiveOrganizer(data.user.id)) {
+    await db.auth.signOut();
+    status.textContent = 'Denne kontoen har ikke fått arrangørtilgang. Kontakt UngØstensjø.';
+    return;
+  }
   $('#authDialog').close(); $('#loginForm').reset(); await updateSession(); await loadContent();
+}
+async function isActiveOrganizer(userId) {
+  if (!ORGANIZER_ONLY) return true;
+  const { data, error } = await db.from('organizers').select('user_id').eq('user_id', userId).maybeSingle();
+  return !error && Boolean(data);
 }
 async function logout() {
   if (!db) return;
@@ -220,6 +236,10 @@ async function logout() {
 async function updateSession() {
   if (!db) return;
   const { data } = await db.auth.getSession();
+  if (data.session && !await isActiveOrganizer(data.session.user.id)) {
+    await db.auth.signOut();
+    return;
+  }
   const isLoggedIn = Boolean(data.session);
   $('#adminFab').hidden = !isLoggedIn;
   document.body.dataset.userId = data.session?.user.id || '';
