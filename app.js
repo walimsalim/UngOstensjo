@@ -127,7 +127,7 @@ function filteredMapItems(category = '') { return [...publicOffers, ...events].f
 const categoryColors = { 'Steder å være':'#315c9c', 'Aktiviteter og hobbyer':'#a75218', 'Arrangementer og ferie':'#bc4663', 'Jobb og utdanning':'#4d6b43', 'Helse og seksualitet':'#a13e58', 'Psykisk helse og støtte':'#674b8c', 'Trygghet og rettigheter':'#365465', 'Lån utstyr':'#15827b', 'Søk støtte':'#956412', 'Vær med og bestem':'#755344' };
 function markerIcon(category, event = false) {
   const color = event ? categoryColors['Arrangementer og ferie'] : categoryColors[category] || '#596b70';
-  return L.divIcon({ className: '', html: `<span class="marker-dot${event ? ' event-marker' : ''}" style="--marker-color:${color}"></span>`, iconSize:[20,20], iconAnchor:[10,18] });
+  return L.divIcon({ className: '', html: `<span class="marker-dot${event ? ' event-marker' : ''}" style="--marker-color:${color}"></span>`, iconSize:[12,12], iconAnchor:[6,6] });
 }
 function updateMarkers(map, items) {
   if (!window.L || !map) return;
@@ -144,10 +144,7 @@ function updateMarkers(map, items) {
   groups.forEach(group => {
     group.forEach((item, index) => {
       const base = [Number(item.latitude), Number(item.longitude)];
-      const angle = group.length === 2 ? (index === 0 ? 0 : Math.PI) : -Math.PI / 2 + (Math.PI * 2 * index / group.length);
-      const spacing = group.length > 1 ? 3 : 0;
-      const display = group.length > 1 ? map.layerPointToLatLng(map.latLngToLayerPoint(base).add(L.point(Math.cos(angle) * spacing, Math.sin(angle) * spacing))) : base;
-      const marker = L.marker(display, { icon: iconForItem(item), zIndexOffset: index }).addTo(map);
+      const marker = L.marker(base, { icon: iconForItem(item), zIndexOffset: index }).addTo(map);
       if (group.length > 1) marker.bindTooltip(escapeHTML(item.title), { direction: 'top', offset: [0, -10] });
       const isEvent = events.includes(item);
       const label = isEvent ? 'Arrangement' : item.category;
