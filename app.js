@@ -133,7 +133,14 @@ function updateMarkers(map, items) {
   if (!window.L || !map) return;
   if (map._markers) map._markers.forEach(marker => marker.remove());
   if (!map._offerZoomHandler) {
-    map._offerZoomHandler = () => updateMarkers(map, map._offerItems);
+    map._offerZoomHandler = () => {
+      if (!map._offerItems || map._refreshingOfferMarkers) return;
+      map._refreshingOfferMarkers = true;
+      requestAnimationFrame(() => {
+        updateMarkers(map, map._offerItems);
+        map._refreshingOfferMarkers = false;
+      });
+    };
     map.on('zoomend', map._offerZoomHandler);
   }
   map._offerItems = items;
