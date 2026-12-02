@@ -39,8 +39,13 @@ let activeCategory = '';
 let detailReturn = 'explore';
 const views = { home: $('#homePage'), explore: $('#browsePage'), map: $('#mapPage'), events: $('#eventsOnlyPage'), detail: $('#detailPage') };
 
-function setupDatabase() {
-  if (CONFIG.supabaseUrl && CONFIG.supabaseAnonKey && window.supabase) db = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
+async function setupDatabase() {
+  try {
+    const response = await fetch('/api/config');
+    if (!response.ok) return;
+    const config = await response.json();
+    if (config.supabaseUrl && config.supabaseAnonKey && window.supabase) db = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+  } catch {}
 }
 function imageURL(item) { return item.image_url || item.imageUrl || ''; }
 function categoryOptions() { return categories.map(category => `<option value="${escapeHTML(category.name)}">${escapeHTML(category.name)}</option>`).join(''); }
@@ -179,6 +184,7 @@ async function submitEntry(event) {
     const record = { id, owner_id: authData.user.id, title: values.get('title').trim(), subject: values.get('subject').trim(), category: values.get('category'), description, address: values.get('address').trim(), schedule: values.get('schedule').trim(), latitude: values.get('latitude') ? Number(values.get('latitude')) : null, longitude: values.get('longitude') ? Number(values.get('longitude')) : null, image_url: imageUrl || existing?.image_url || null, qr_image_url: qrUrl || existing?.qr_image_url || null, published: true, updated_at: new Date().toISOString() };
     const table = isEvent ? 'events' : 'offers';
     if (isEvent) Object.assign(record, { event_date: values.get('eventDate'), event_time: values.get('eventTime'), organizer: values.get('organizer').trim() });
+    if (existing && existing.owner_id !== authData.user.id) throw new Error('Du kan bare redigere innhold du selv har publisert.');
     const { error } = await db.from(table).upsert(record);
     if (error) throw error;
     $('#editorDialog').close();
@@ -201,7 +207,15 @@ async function login(event) {
   if (!db) { status.textContent = 'Innlogging er ikke konfigurert ennå. Se supabase/README.md.'; return; }
   const { error } = await db.auth.signInWithPassword({ email:$('#loginEmail').value.trim(), password:$('#loginPassword').value });
   if (error) { status.textContent = 'Kunne ikke logge inn. Sjekk e-post og passord.'; return; }
-  $('#authDialog').close(); $('#loginForm').reset(); updateSession(); await loadContent();
+  $('#authDialog').close(); $('#loginForm').reset(); await updateSession(); await loadContent();
+}
+async function logout() {
+  if (!db) return;
+  const { error } = await db.auth.signOut();
+  if (error) { window.alert('Kunne ikke logge ut. Prøv igjen.'); return; }
+  await updateSession();
+  await loadContent();
+  switchView('home');
 }
 async function updateSession() {
   if (!db) return;
@@ -216,6 +230,14 @@ async function updateSession() {
       $('#adminFab').hidden = !session;
       document.body.dataset.userId = session?.user.id || '';
       $('.login-open').textContent = session ? 'Logg ut ↗' : 'For arrangører ↗';
+      if (session) loadContent();
+      else {
+        publicOffers.splice(0, publicOffers.length, ...seedOffers);
+        events = [];
+        renderEvents();
+        renderDirectory();
+        showDetail(itemById(location.hash.replace('#tilbud/', '')), detailReturn);
+      }
     });
   }
 }
@@ -231,9 +253,11 @@ renderCategoryTiles();
 $('#categoryFilter').insertAdjacentHTML('beforeend', categoryOptions());
 fillFormCategories();
 if (window.L) createDirectoryMap();
-loadContent();
-setupDatabase();
-if (db) { updateSession(); loadContent(); }
+setupDatabase().then(() => {
+  if (!db) return;
+  updateSession();
+  loadContent();
+});
 
 $$('.nav-link').forEach(link => link.addEventListener('click', event => { event.preventDefault(); switchView(link.dataset.page); }));
 $('.brand').addEventListener('click', event => { event.preventDefault(); switchView('home'); });
@@ -248,7 +272,7 @@ $('#eventGrid').addEventListener('click', event => { const card = event.target.c
 $('#allEventsGrid').addEventListener('click', event => { const card = event.target.closest('[data-event]'); if (card) showDetail(itemById(card.dataset.event), 'events'); });
 $('#eventGrid').addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('[data-event]')) showDetail(itemById(event.target.dataset.event), 'events'); });
 $('#allEventsGrid').addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('[data-event]')) showDetail(itemById(event.target.dataset.event), 'events'); });
-$$('.login-open').forEach(button => button.addEventListener('click', async () => { if (db) { const { data } = await db.auth.getSession(); if (data.session) { await db.auth.signOut(); updateSession(); return; } } $('#loginStatus').textContent = ''; $('#authDialog').showModal(); }));
+$$('.login-open').forEach(button => button.addEventListener('click', async () => { if (db) { const { data } = await db.auth.getSession(); if (data.session) { await logout(); return; } } $('#loginStatus').textContent = ''; $('#authDialog').showModal(); }));
 $$('[data-close-dialog]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
 $('#loginForm').addEventListener('submit', login);
 $('#entryForm').addEventListener('submit', submitEntry);

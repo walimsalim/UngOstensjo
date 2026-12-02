@@ -12,7 +12,7 @@ npx serve .
 
 ## Arrangørinnlogging og publisering
 
-Følg oppsettet i [`supabase/README.md`](supabase/README.md), og kjør [`supabase/schema.sql`](supabase/schema.sql). Supabase-konfigurasjon er ikke satt opp ennå; uten dette fungerer nettsiden med lokale tilbud, men arrangører kan ikke logge inn, publisere eller oppdatere innhold. Ikke legg en Supabase service role key i klientkoden.
+Følg oppsettet i [`supabase/README.md`](supabase/README.md), og kjør [`supabase/schema.sql`](supabase/schema.sql). Supabase-prosjekt og miljøvariabler må konfigureres før arrangører kan logge inn, publisere eller oppdatere innhold. Ikke legg en Supabase service role key i klientkoden.
 
 ## Deploy
 

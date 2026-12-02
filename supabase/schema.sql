@@ -29,6 +29,7 @@ create table if not exists public.events (
   latitude double precision check (latitude is null or latitude between 59.7 and 60),
   longitude double precision check (longitude is null or longitude between 10.7 and 11),
   image_url text,
+  qr_image_url text,
   event_date date not null,
   event_time time,
   organizer text not null check (char_length(organizer) between 1 and 120),
