@@ -132,6 +132,11 @@ function markerIcon(category, event = false) {
 function updateMarkers(map, items) {
   if (!window.L || !map) return;
   if (map._markers) map._markers.forEach(marker => marker.remove());
+  if (!map._offerZoomHandler) {
+    map._offerZoomHandler = () => updateMarkers(map, map._offerItems);
+    map.on('zoomend', map._offerZoomHandler);
+  }
+  map._offerItems = items;
   const locatedItems = items.filter(item => item.latitude && item.longitude);
   const groups = new Map();
   locatedItems.forEach(item => {
@@ -145,6 +150,10 @@ function updateMarkers(map, items) {
     group.forEach((item, index) => {
       const base = [Number(item.latitude), Number(item.longitude)];
       const marker = L.marker(base, { icon: iconForItem(item), zIndexOffset: index }).addTo(map);
+      if (group.length === 2) {
+        const point = map.project(base, map.getZoom());
+        marker.setLatLng(map.unproject(L.point(point.x + (index === 0 ? -0.5 : 0.5), point.y), map.getZoom()));
+      }
       if (group.length > 1) marker.bindTooltip(escapeHTML(item.title), { direction: 'top', offset: [0, -10] });
       const isEvent = events.includes(item);
       const label = isEvent ? 'Arrangement' : item.category;
