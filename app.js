@@ -32,6 +32,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
 const publicOffers = [...seedOffers];
+Object.assign(publicOffers.find(offer => offer.id === 'abildso'), { latitude: 59.881372, longitude: 10.825395 });
 let events = [];
 let db = null;
 let directoryMap = null;
