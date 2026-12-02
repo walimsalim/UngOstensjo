@@ -134,8 +134,9 @@ function updateMarkers(map, items) {
 }
 function createDirectoryMap() {
   if (!window.L || directoryMap) return;
-  directoryMap = L.map('map', { scrollWheelZoom: false, maxBounds: OSTENSJO_BOUNDS, maxBoundsViscosity: 0.9, minZoom: 11 }).fitBounds(OSTENSJO_BOUNDS, { padding: [12, 12] });
+  directoryMap = L.map('map', { scrollWheelZoom: false, maxBounds: OSTENSJO_BOUNDS, maxBoundsViscosity: 0.9, minZoom: 11 });
   addTiles(directoryMap);
+  directoryMap.fitBounds(OSTENSJO_BOUNDS, { padding: [12, 12] });
   updateMarkers(directoryMap, publicOffers);
 }
 function addTiles(map) { L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'&copy; OpenStreetMap' }).addTo(map); }
@@ -144,7 +145,11 @@ function renderMapFilters() {
 }
 function createFullMap() {
   if (!window.L) return;
-  if (!fullMap) { fullMap = L.map('fullMap', { maxBounds: OSTENSJO_BOUNDS, maxBoundsViscosity: 0.9, minZoom: 11 }).fitBounds(OSTENSJO_BOUNDS, { padding: [16, 16] }); addTiles(fullMap); }
+  if (!fullMap) {
+    fullMap = L.map('fullMap', { maxBounds: OSTENSJO_BOUNDS, maxBoundsViscosity: 0.9, minZoom: 11 });
+    addTiles(fullMap);
+  }
+  fullMap.fitBounds(OSTENSJO_BOUNDS, { padding: [16, 16] });
   updateMarkers(fullMap, filteredMapItems(activeCategory));
 }
 function loadSeedEvents() { events = []; renderEvents(); }
