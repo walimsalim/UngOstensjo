@@ -46,7 +46,10 @@ async function setupDatabase() {
     const response = await fetch('/api/config');
     if (!response.ok) return;
     const config = await response.json();
-    if (config.supabaseUrl && config.supabaseAnonKey && window.supabase) db = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+    if (config.supabaseUrl && config.supabaseAnonKey && window.supabase) {
+      db = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+      document.body.dataset.supabaseReady = 'true';
+    }
   } catch {}
 }
 function imageURL(item) { return item.image_url || item.imageUrl || ''; }
@@ -240,7 +243,7 @@ async function login(event) {
   event.preventDefault();
   const status = $('#loginStatus'); status.textContent = '';
   const submitButton = $('#authSubmit');
-  if (!db) { status.textContent = 'Innlogging er ikke konfigurert ennå. Se supabase/README.md.'; return; }
+  if (!db) { status.textContent = 'Innlogging er ikke tilgjengelig akkurat nå. Last siden på nytt.'; return; }
   if (authView === 'invite' || authView === 'recovery') {
     submitButton.disabled = true;
     try {
@@ -271,7 +274,6 @@ async function login(event) {
     finally { submitButton.disabled = false; }
     return;
   }
-  if ($('#authDialog').open) return;
   submitButton.disabled = true;
   try {
   status.textContent = 'Logger inn …';
