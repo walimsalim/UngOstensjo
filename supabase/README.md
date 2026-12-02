@@ -17,7 +17,7 @@ Gå til [Supabase Dashboard](https://supabase.com/dashboard/projects), opprett e
 
 Finn verdiene på Supabase-prosjektets **Connect**-side eller under **Project Settings → API Keys**. Ikke bruk `service_role`- eller secret key som klientnøkkel, og ikke lagre noen av dem i GitHub.
 
-Nettsiden henter disse verdiene fra `/api/config` ved lasting. API-ruta trenger bare den offentlige anon/publishable key-en.
+Nettsiden henter disse verdiene fra `/api/config` ved lasting. API-ruta trenger bare den offentlige anon/publishable key-en. I Supabase **Authentication → URL Configuration**, legg til `https://ungostensjo.vercel.app/**` i Redirect URLs, slik at invitasjonslenker og glemt passord sender brukeren tilbake til nettsiden.
 
 ## 4. Slå av offentlig registrering og inviter arrangører
 
@@ -27,7 +27,8 @@ Etter at hver arrangør er opprettet, godkjenn kontoen fra **SQL Editor** med de
 
 ```sql
 insert into public.organizers (user_id)
-select id from auth.users where email = 'arrangør@eksempel.no';
+select id from auth.users where lower(email) = lower('arrangør@eksempel.no')
+on conflict (user_id) do nothing;
 ```
 
 Bare kontoer i `organizers` får publisere. Hver arrangør kan bare redigere tilbud og arrangementer som har kontoens bruker-ID som `owner_id`. Deaktiver en arrangør ved å slette vedkommendes rad i `public.organizers`.

@@ -38,6 +38,7 @@ let directoryMap = null;
 let fullMap = null;
 let activeCategory = '';
 let detailReturn = 'explore';
+let authView = 'login';
 const views = { home: $('#homePage'), explore: $('#browsePage'), map: $('#mapPage'), events: $('#eventsOnlyPage'), detail: $('#detailPage') };
 
 async function setupDatabase() {
@@ -49,6 +50,14 @@ async function setupDatabase() {
   } catch {}
 }
 function imageURL(item) { return item.image_url || item.imageUrl || ''; }
+function captureAuthTokensFromHash() {
+  const payload = new URLSearchParams(location.hash.replace(/^#\/?/, ''));
+  const flow = new URLSearchParams(location.search).get('flow');
+  const tokenType = payload.get('type');
+  const code = new URLSearchParams(location.search).get('code');
+  if (tokenType === 'recovery' || flow === 'recovery') document.body.dataset.authFlow = 'recovery';
+  if (tokenType === 'invite' || (code && flow !== 'recovery')) document.body.dataset.authFlow = 'invite';
+}
 function categoryOptions() { return categories.map(category => `<option value="${escapeHTML(category.name)}">${escapeHTML(category.name)}</option>`).join(''); }
 function renderCategoryTiles() {
   $('#categoryGrid').innerHTML = categories.map((category, index) => `<a class="category-card" href="#utforsk?category=${encodeURIComponent(category.name)}"><span class="category-icon" aria-hidden="true">${category.icon}</span><strong>${escapeHTML(category.name)}</strong><small>${escapeHTML(category.description)}</small><span class="category-arrow" aria-hidden="true">↗</span></a>`).join('');
@@ -176,20 +185,18 @@ async function submitEntry(event) {
     const existing = form.dataset.id ? itemById(form.dataset.id) : null;
     let imageUrl = '';
     let qrUrl = '';
+    const { data: authData, error: authError } = await db.auth.getUser();
+    if (authError || !authData.user) throw new Error('Logg inn på nytt før du publiserer.');
+    const { data: organizer, error: organizerError } = await db.from('organizers').select('user_id').eq('user_id', authData.user.id).maybeSingle();
+    if (organizerError || !organizer) throw new Error('Kontoen din har ikke tilgang til å publisere.');
     if (imageFile?.size) imageUrl = await uploadImage(imageFile, id);
     if (qrFile?.size) qrUrl = await uploadImage(qrFile, `${id}-qr`);
     const description = values.get('description') || '';
     const isEvent = values.get('kind') === 'event';
-    const { data: authData, error: authError } = await db.auth.getUser();
-    if (authError || !authData.user) throw new Error('Logg inn på nytt før du publiserer.');
     const record = { id, owner_id: authData.user.id, title: values.get('title').trim(), subject: values.get('subject').trim(), category: values.get('category'), description, address: values.get('address').trim(), schedule: values.get('schedule').trim(), latitude: values.get('latitude') ? Number(values.get('latitude')) : null, longitude: values.get('longitude') ? Number(values.get('longitude')) : null, image_url: imageUrl || existing?.image_url || null, qr_image_url: qrUrl || existing?.qr_image_url || null, published: true, updated_at: new Date().toISOString() };
     const table = isEvent ? 'events' : 'offers';
     if (isEvent) Object.assign(record, { event_date: values.get('eventDate'), event_time: values.get('eventTime'), organizer: values.get('organizer').trim() });
     if (existing && existing.owner_id !== authData.user.id) throw new Error('Du kan bare redigere innhold du selv har publisert.');
-    if (ORGANIZER_ONLY) {
-      const { data: organizer, error: organizerError } = await db.from('organizers').select('user_id').eq('user_id', authData.user.id).maybeSingle();
-      if (organizerError || !organizer) throw new Error('Kontoen din har ikke tilgang til å publisere.');
-    }
     const { error } = await db.from(table).upsert(record);
     if (error) throw error;
     $('#editorDialog').close();
@@ -206,24 +213,94 @@ async function uploadImage(file, id) {
   if (error) throw error;
   return db.storage.from('uploads').getPublicUrl(path).data.publicUrl;
 }
+function setAuthView(view) {
+  authView = view;
+  const invite = view === 'invite';
+  const recovery = view === 'recovery';
+  const setup = invite || recovery;
+  $('#loginStatus').textContent = '';
+  $('#authHeading').textContent = invite ? 'Lag passord.' : recovery ? 'Nytt passord.' : 'Logg inn.';
+  $('#authCopy').textContent = invite ? 'Velg et passord for arrangørkontoen din.' : recovery ? 'Velg et nytt passord for kontoen din.' : 'Logg inn med kontoen du har fått av UngØstensjø.';
+  $('#authEmailLabel').hidden = setup;
+  $('#authPasswordLabel').hidden = setup;
+  $('#authNewPasswordLabel').hidden = !setup;
+  $('#authConfirmLabel').hidden = !invite;
+  $('#forgotPasswordButton').hidden = setup;
+  $('#loginPassword').required = !setup;
+  $('#loginPassword').autocomplete = 'current-password';
+  $('#loginPassword').minLength = 0;
+  $('#newPassword').required = recovery;
+  $('#newPassword').minLength = recovery ? 8 : 0;
+  $('#confirmPassword').required = invite;
+  $('#confirmPassword').minLength = invite ? 8 : 0;
+  $('#authConfirmLabel').firstChild.textContent = 'Bekreft passord';
+  $('#authSubmit').innerHTML = setup ? 'Lagre passord <span aria-hidden="true">→</span>' : 'Logg inn <span aria-hidden="true">→</span>';
+}
 async function login(event) {
   event.preventDefault();
-  const status = $('#loginStatus'); status.textContent = 'Logger inn …';
+  const status = $('#loginStatus'); status.textContent = '';
+  const submitButton = $('#authSubmit');
   if (!db) { status.textContent = 'Innlogging er ikke konfigurert ennå. Se supabase/README.md.'; return; }
-  const { error } = await db.auth.signInWithPassword({ email:$('#loginEmail').value.trim(), password:$('#loginPassword').value });
-  if (error) { status.textContent = 'Kunne ikke logge inn. Sjekk e-post og passord.'; return; }
-  const { data } = await db.auth.getUser();
-  if (!data.user || !await isActiveOrganizer(data.user.id)) {
+  if (authView === 'invite' || authView === 'recovery') {
+    submitButton.disabled = true;
+    try {
+    const password = $('#newPassword').value;
+    if (password.length < 8) { status.textContent = 'Passordet må ha minst 8 tegn.'; return; }
+    if (authView === 'invite' && password !== $('#confirmPassword').value) { status.textContent = 'Passordene er ikke like.'; return; }
+    if (authView === 'invite') {
+      const { data } = await db.auth.getUser();
+      if (!data.user || !await isActiveOrganizer(data.user.id)) {
+        await db.auth.signOut();
+        status.textContent = 'Denne kontoen har ikke fått arrangørtilgang. Kontakt UngØstensjø.';
+        return;
+      }
+    }
+    status.textContent = 'Lagrer passord …';
+    const { error } = await db.auth.updateUser({ password });
+    if (error) { status.textContent = error.message.toLowerCase().includes('password') ? 'Velg et sterkere passord med minst 8 tegn.' : 'Passordet kunne ikke lagres. Åpne invitasjonslenken på nytt.'; return; }
+    $('#loginEmail').value = '';
+    $('#loginPassword').value = '';
+    $('#newPassword').value = '';
+    $('#confirmPassword').value = '';
+    document.body.dataset.authFlow = '';
+    setAuthView('login');
+    status.textContent = 'Passordet er lagret. Logg inn med e-postadressen og det nye passordet.';
     await db.auth.signOut();
-    status.textContent = 'Denne kontoen har ikke fått arrangørtilgang. Kontakt UngØstensjø.';
+    status.textContent = 'Passordet er lagret. Logg inn med e-postadressen og det nye passordet.';
+    } catch { status.textContent = 'Noe gikk galt. Prøv invitasjonslenken på nytt.'; }
+    finally { submitButton.disabled = false; }
     return;
   }
+  if ($('#authDialog').open) return;
+  submitButton.disabled = true;
+  try {
+  status.textContent = 'Logger inn …';
+  const { error } = await db.auth.signInWithPassword({ email:$('#loginEmail').value.trim(), password:$('#loginPassword').value });
+  if (error) { status.textContent = 'Kunne ikke logge inn. Sjekk e-post og passord.'; return; }
+  {
+    const { data } = await db.auth.getUser();
+    if (!data.user || !await isActiveOrganizer(data.user.id)) {
+      await db.auth.signOut();
+      status.textContent = 'Denne kontoen har ikke fått arrangørtilgang. Kontakt UngØstensjø.';
+      return;
+    }
+  }
   $('#authDialog').close(); $('#loginForm').reset(); await updateSession(); await loadContent();
+  } catch { status.textContent = 'Noe gikk galt. Prøv igjen.'; }
+  finally { submitButton.disabled = false; }
 }
 async function isActiveOrganizer(userId) {
-  if (!ORGANIZER_ONLY) return true;
   const { data, error } = await db.from('organizers').select('user_id').eq('user_id', userId).maybeSingle();
   return !error && Boolean(data);
+}
+async function requestPasswordReset() {
+  const email = $('#loginEmail').value.trim();
+  const status = $('#loginStatus');
+  if (!email) { $('#loginEmail').focus(); status.textContent = 'Skriv inn e-postadressen først.'; return; }
+  if (!db) { status.textContent = 'Tilbakestilling av passord er ikke konfigurert.'; return; }
+  status.textContent = 'Sender lenke …';
+  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/?flow=recovery` });
+  status.textContent = error ? 'Kunne ikke sende lenke. Vent litt og prøv igjen.' : 'Hvis kontoen finnes, er en lenke sendt til e-posten.';
 }
 async function logout() {
   if (!db) return;
@@ -273,8 +350,30 @@ renderCategoryTiles();
 $('#categoryFilter').insertAdjacentHTML('beforeend', categoryOptions());
 fillFormCategories();
 if (window.L) createDirectoryMap();
-setupDatabase().then(() => {
+captureAuthTokensFromHash();
+setupDatabase().then(async () => {
   if (!db) return;
+  const url = new URL(location.href);
+  const authError = url.searchParams.get('error_description') || url.searchParams.get('error');
+  const authFlow = document.body.dataset.authFlow || (url.searchParams.get('flow') === 'recovery' ? 'recovery' : '');
+  if (authFlow) {
+    const code = url.searchParams.get('code');
+    if (code) {
+      const { error } = await db.auth.exchangeCodeForSession(code);
+      if (error) {
+        $('#loginStatus').textContent = 'Lenken er utløpt eller allerede brukt. Be om en ny invitasjon.';
+        document.body.dataset.authFlow = '';
+        history.replaceState(null, '', `${location.pathname}#hjem`);
+      }
+    }
+    setAuthView(document.body.dataset.authFlow || 'login');
+    $('#authDialog').showModal();
+  } else if (authError) {
+    $('#loginStatus').textContent = authError.toLowerCase().includes('expired') ? 'Invitasjonslenken er utløpt. Be om en ny invitasjon.' : 'Kunne ikke bekrefte lenken. Be om en ny invitasjon eller tilbakestill passordet.';
+    setAuthView('login');
+    $('#authDialog').showModal();
+    history.replaceState(null, '', `${location.pathname}${location.search.includes('flow=recovery') ? '?flow=recovery' : ''}#hjem`);
+  }
   updateSession();
   loadContent();
 });
@@ -292,9 +391,10 @@ $('#eventGrid').addEventListener('click', event => { const card = event.target.c
 $('#allEventsGrid').addEventListener('click', event => { const card = event.target.closest('[data-event]'); if (card) showDetail(itemById(card.dataset.event), 'events'); });
 $('#eventGrid').addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('[data-event]')) showDetail(itemById(event.target.dataset.event), 'events'); });
 $('#allEventsGrid').addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('[data-event]')) showDetail(itemById(event.target.dataset.event), 'events'); });
-$$('.login-open').forEach(button => button.addEventListener('click', async () => { if (db) { const { data } = await db.auth.getSession(); if (data.session) { await logout(); return; } } $('#loginStatus').textContent = ''; $('#authDialog').showModal(); }));
+$$('.login-open').forEach(button => button.addEventListener('click', async () => { if (db) { const { data } = await db.auth.getSession(); if (data.session) { await logout(); return; } } $('#loginStatus').textContent = ''; setAuthView(document.body.dataset.authFlow || 'login'); $('#authDialog').showModal(); }));
 $$('[data-close-dialog]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
 $('#loginForm').addEventListener('submit', login);
+$('#forgotPasswordButton').addEventListener('click', requestPasswordReset);
 $('#entryForm').addEventListener('submit', submitEntry);
 $('#entryForm').elements.kind.addEventListener('change', updateEventFields);
 $('#adminFab').addEventListener('click', () => openEntry());
