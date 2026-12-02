@@ -1,5 +1,5 @@
 const CONFIG = { supabaseUrl: '', supabaseAnonKey: '' };
-const ORGANIZER_ONLY = false;
+const ORGANIZER_ONLY = true;
 const categories = [
   { name: 'Steder å være', icon: '⌂', description: 'Klubber og møteplasser' },
   { name: 'Aktiviteter og hobbyer', icon: '✳', description: 'Finn noe du liker' },
