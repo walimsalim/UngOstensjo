@@ -132,7 +132,6 @@ function markerIcon(category, event = false) {
 function updateMarkers(map, items) {
   if (!window.L || !map) return;
   if (map._markers) map._markers.forEach(marker => marker.remove());
-  if (map._offerConnectors) map._offerConnectors.forEach(connector => connector.remove());
   const locatedItems = items.filter(item => item.latitude && item.longitude);
   const groups = new Map();
   locatedItems.forEach(item => {
@@ -142,19 +141,14 @@ function updateMarkers(map, items) {
   });
   const iconForItem = item => markerIcon(item.category, events.includes(item));
   map._markers = [];
-  map._offerConnectors = [];
   groups.forEach(group => {
     group.forEach((item, index) => {
       const base = [Number(item.latitude), Number(item.longitude)];
       const angle = -Math.PI / 2 + (Math.PI * 2 * index / group.length);
-      const distance = group.length > 1 ? 7 + group.length * 2 : 0;
-      const display = group.length > 1 ? map.layerPointToLatLng(map.latLngToLayerPoint(base).add(L.point(Math.cos(angle) * distance, Math.sin(angle) * distance))) : base;
+      const spacing = group.length > 1 ? 16 : 0;
+      const display = group.length > 1 ? map.layerPointToLatLng(map.latLngToLayerPoint(base).add(L.point(Math.cos(angle) * spacing, Math.sin(angle) * spacing))) : base;
       const marker = L.marker(display, { icon: iconForItem(item), zIndexOffset: index }).addTo(map);
-      if (group.length > 1) {
-        marker.bindTooltip(escapeHTML(item.title), { direction: 'top', offset: [0, -10] });
-        const connector = L.polyline([base, display], { color: categoryColors[item.category] || '#596b70', weight: 1.5, opacity: 0.8, interactive: false }).addTo(map);
-        map._offerConnectors.push(connector);
-      }
+      if (group.length > 1) marker.bindTooltip(escapeHTML(item.title), { direction: 'top', offset: [0, -10] });
       const isEvent = events.includes(item);
       const label = isEvent ? 'Arrangement' : item.category;
       marker.bindPopup(`<div class="popup-title">${escapeHTML(item.title)}</div><div class="popup-category">${escapeHTML(label)}</div><button class="popup-link" type="button" data-popup-offer="${escapeHTML(item.id)}">${isEvent ? 'Se arrangement →' : 'Se tilbud →'}</button>`);
