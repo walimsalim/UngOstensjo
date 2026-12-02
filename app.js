@@ -16,7 +16,8 @@ const seedOffers = [
   { id: 'oppsal', title: 'Oppsalklubben', category: 'Steder å være', description: 'Fritidsklubb for barn og ungdom i Østensjø. Se Bydel Østensjøs nettside for aktiviteter og tilbud.', address: 'Vetlandsveien 99, 0685 Oslo', latitude: 59.894173, longitude: 10.842007, schedule: 'Se kommunens side for gjeldende klubbkvelder.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/oppsalklubben/' },
   { id: 'boler', title: 'Bøler fritidsklubb', category: 'Steder å være', description: 'Aktivitetstilbud for barn og ungdom. Se Bydel Østensjøs nettside for aktiviteter og tilbud.', address: 'Bølerlia 3 A, 0691 Oslo', latitude: 59.882805, longitude: 10.844006, schedule: 'Se kommunens side for gjeldende klubbkvelder.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/boler-fritidsklubb/' },
   { id: 'klubb1', title: 'Klubb1 på Manglerud', category: 'Steder å være', description: 'Fritidstilbud primært for barn og ungdom fra Abildsø, Høyenhall og Manglerud. Se kommunens nettside for innholdet i tilbudet.', address: 'Plogveien 22, 0681 Oslo', latitude: 59.895848, longitude: 10.826207, schedule: 'Se kommunens side for gjeldende klubbkvelder.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/klubb1/' },
-  { id: 'stikkontakten', title: 'Stikkontakten Gamingsenter', category: 'Steder å være', description: 'Gamingtilbud for barn og unge. Se Bydel Østensjøs nettside for spill, utstyr og tilbud.', address: 'General Ruges vei 102, 0694 Oslo', latitude: 59.869678, longitude: 10.848343, schedule: 'Se kommunens side for gjeldende åpningstider.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/stikkontakten-gamingsenter/' },
+  { id: 'stikkontakten', title: 'Stikkontakten Gamingsenter', category: 'Steder å være', description: 'Eget gamingsenter med gaming-PC-er, VR, simulatorer, konsoller, turneringer og LAN. Gratis inngang. Ungdomsklubb for 8. klasse–18 år og juniortilbud for 5.–7. klasse. Påmelding via Spond.', address: 'General Ruges vei 102, 0694 Oslo', latitude: 59.869678, longitude: 10.848343, schedule: 'Se kommunens side for aktuelle ukedager og aldersgrupper.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/stikkontakten-gamingsenter/' },
+  { id: 'skullerud', title: 'Skullerud aktivitetshus', category: 'Steder å være', subject: 'Fritidsklubb · musikk · arrangementer', description: 'Kommunal, rusfri fritidsklubb for ungdom fra 8. klasse til og med 18 år i Bydel Østensjø. Her finnes blant annet biljard, bordtennis, PlayStation, brettspill og matlaging. Musikkbingen har musikkstudio og øvingslokale med kurs og workshop. Aktivitetshuset har også konsertscene, festivaler, leksehjelp og jobbsøkerkurs.\n\nFredag kl. 17–23: Warhammer-klubben Kluffen.\nLørdag kl. 17–23: Fotballkafé for 18+.', address: 'General Ruges vei 102, 0694 Oslo', latitude: 59.869678, longitude: 10.848343, schedule: 'Tirsdag, torsdag, fredag og lørdag. Følg Instagram for oppdaterte helgetider.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/skullerud-aktivitetshus/' },
   { id: 'abildso', title: 'Abildsøklubben', category: 'Steder å være', description: 'Rusfritt aktivitetstilbud for barn fra 5. til 7. klasse.', address: 'Enebakkveien 264, 1187 Oslo', latitude: 59.881372, longitude: 10.825395, schedule: 'Se kommunens side for gjeldende klubbkvelder.', url: 'https://www.oslo.kommune.no/natur-kultur-og-fritid/fritidsklubber/abildsoklubben/' },
   { id: 'deichman-oppsal', title: 'Deichman Oppsal', category: 'Steder å være', description: 'Bibliotek på Oppsal senter. Se bibliotekets side for tilbud, åpningstider og arrangementer.', address: 'Vetlandsveien 101, 0685 Oslo', latitude: 59.89413, longitude: 10.842276, url: 'https://deichman.no/bibliotekene/oppsal' },
   { id: 'deichman-boler', title: 'Deichman Bøler', category: 'Steder å være', description: 'Bibliotek på Bøler senter. Se bibliotekets side for tilbud, åpningstider og arrangementer.', address: 'Bølerlia 3C, 0691 Oslo', latitude: 59.882629, longitude: 10.844305, url: 'https://deichman.no/bibliotekene/bøler' },
@@ -90,6 +91,7 @@ function renderEvents() {
   $('#eventGrid').innerHTML = content;
   $('#allEventsGrid').innerHTML = content;
   $('#offerCount').textContent = `${publicOffers.length} tilbud i bydelen`;
+  if (fullMap) updateMarkers(fullMap, filteredMapItems(activeCategory));
 }
 function switchView(name, options = {}) {
   const page = name === 'events' ? 'events' : name === 'map' ? 'map' : name === 'explore' ? 'explore' : 'home';
@@ -173,7 +175,7 @@ async function loadContent() {
   const { data, error } = await db.from('offers').select('*').eq('published', true).order('title');
   if (!error && data) {
     const savedById = new Map(data.map(row => [row.id, row]));
-    const correctedSeedIds = new Set(['oppsal','boler','klubb1','stikkontakten','abildso','deichman-oppsal','deichman-boler','manglerud-bad','hfu']);
+    const correctedSeedIds = new Set(['oppsal','boler','klubb1','stikkontakten','skullerud','abildso','deichman-oppsal','deichman-boler','manglerud-bad','hfu']);
     const offers = seedOffers.map(item => correctedSeedIds.has(item.id) ? { ...item, ...savedById.get(item.id), latitude: item.latitude, longitude: item.longitude } : savedById.get(item.id) || item);
     const customOffers = data.filter(item => !correctedSeedIds.has(item.id));
     publicOffers.splice(0, publicOffers.length, ...offers, ...customOffers.filter(item => !offers.some(offer => offer.id === item.id)));
@@ -181,10 +183,9 @@ async function loadContent() {
   const result = await db.from('events').select('*').eq('published', true).gte('event_date', new Date().toISOString().slice(0,10)).order('event_date');
   events = !result.error && result.data ? result.data : [];
   events.forEach(event => { event.category = 'Arrangementer og ferie'; });
-  renderEvents();
   renderMapFilters();
+  renderEvents();
   if (directoryMap) updateMarkers(directoryMap, [...publicOffers, ...events]);
-  if (fullMap) updateMarkers(fullMap, filteredMapItems(activeCategory));
 }
 function bytesToBase64(file) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(',')[1]); reader.onerror = reject; reader.readAsDataURL(file); }); }
 function fillFormCategories(selected = '') { const select = $('#entryForm [name=category]'); select.innerHTML = categoryOptions(); if (selected) select.value = selected; }
