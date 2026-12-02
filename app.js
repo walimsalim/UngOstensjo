@@ -315,21 +315,20 @@ async function logout() {
 async function updateSession() {
   if (!db) return;
   const { data } = await db.auth.getSession();
-  if (data.session && !await isActiveOrganizer(data.session.user.id)) {
-    await db.auth.signOut();
-    return;
-  }
-  const isLoggedIn = Boolean(data.session);
+  if (data.session && !await isActiveOrganizer(data.session.user.id)) await db.auth.signOut();
+  const { data: current } = await db.auth.getSession();
+  const session = current.session;
+  const isLoggedIn = Boolean(session);
   $('#adminFab').hidden = !isLoggedIn;
-  document.body.dataset.userId = data.session?.user.id || '';
+  document.body.dataset.userId = session?.user.id || '';
   $$('.login-open').forEach(button => { button.textContent = isLoggedIn ? 'Logg ut ↗' : 'For arrangører ↗'; });
   if (!db.auth._ungostensjoListener) {
     db.auth._ungostensjoListener = true;
-    db.auth.onAuthStateChange((_event, session) => {
-      $('#adminFab').hidden = !session;
-      document.body.dataset.userId = session?.user.id || '';
-      $('.login-open').textContent = session ? 'Logg ut ↗' : 'For arrangører ↗';
-      if (session) loadContent();
+    db.auth.onAuthStateChange((_event, nextSession) => {
+      $('#adminFab').hidden = !nextSession;
+      document.body.dataset.userId = nextSession?.user.id || '';
+      $('.login-open').textContent = nextSession ? 'Logg ut ↗' : 'For arrangører ↗';
+      if (nextSession) setTimeout(loadContent, 0);
       else {
         publicOffers.splice(0, publicOffers.length, ...seedOffers);
         events = [];
