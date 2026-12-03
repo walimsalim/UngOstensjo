@@ -152,9 +152,9 @@ function showDetail(item, returnPage = 'explore') {
   switchView('detail', { keepHash: true });
 }
 function filteredMapItems(category = '') { return [...publicOffers, ...events].filter(item => item.latitude && item.longitude && (!category || item.category === category)); }
-const categoryColors = { 'Steder å være':'#315c9c', 'Aktiviteter og hobbyer':'#a75218', 'Arrangementer og ferie':'#bc4663', 'Jobb og utdanning':'#4d6b43', 'Helse og seksualitet':'#a13e58', 'Psykisk helse og støtte':'#674b8c', 'Trygghet og rettigheter':'#365465', 'Lån utstyr':'#15827b', 'Søk støtte':'#956412', 'Vær med og bestem':'#755344' };
+const categoryColors = { 'Steder å være':'#e25355', 'Aktiviteter og hobbyer':'#c9eaf7', 'Arrangementer og ferie':'#e25355', 'Jobb og utdanning':'#281a15', 'Helse og seksualitet':'#e25355', 'Psykisk helse og støtte':'#281a15', 'Trygghet og rettigheter':'#c9eaf7', 'Lån utstyr':'#e5decf', 'Søk støtte':'#281a15', 'Vær med og bestem':'#e5decf' };
 function markerIcon(category, event = false) {
-  const color = event ? categoryColors['Arrangementer og ferie'] : categoryColors[category] || '#596b70';
+  const color = event ? categoryColors['Arrangementer og ferie'] : categoryColors[category] || '#281a15';
   return L.divIcon({ className: '', html: `<span class="marker-dot${event ? ' event-marker' : ''}" style="--marker-color:${color}"></span>`, iconSize:[12,12], iconAnchor:[6,6] });
 }
 function updateMarkers(map, items) {
@@ -191,6 +191,8 @@ function updateMarkers(map, items) {
       const base = [Number(item.latitude), Number(item.longitude)];
       const marker = L.marker(base, { icon: iconForItem(item), zIndexOffset: index }).addTo(map);
       marker._offerId = String(item.id);
+      marker._offerCategory = item.category;
+      marker._isEvent = events.includes(item);
       marker.on('add', () => marker.getElement()?.classList.toggle('map-highlight', hoveredOfferId === marker._offerId));
       markersById.set(String(item.id), marker);
       if (group.length === 2) {
@@ -231,6 +233,7 @@ function applyMapHover(map, items = []) {
   map._hoverMarker = marker;
   marker.setZIndexOffset(1000);
   marker.getElement()?.classList.add('map-highlight');
+  marker.setIcon(markerIcon(marker._offerCategory || '', marker._isEvent));
   if (!card || !map.getContainer().isConnected || $('#directoryMap').hidden) return;
   if (mapPanFrame) cancelAnimationFrame(mapPanFrame);
   mapPanFrame = requestAnimationFrame(() => {
@@ -252,7 +255,7 @@ function createDirectoryMap() {
 function addTiles(map) { L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'&copy; OpenStreetMap' }).addTo(map); }
 function addBoroughBoundary(map) {
   if (!Array.isArray(OSTENSJO_BOUNDARY) || !OSTENSJO_BOUNDARY.length) return;
-  L.polyline(OSTENSJO_BOUNDARY, { color: '#d13f3f', weight: 3, opacity: 0.95, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
+  L.polyline(OSTENSJO_BOUNDARY, { color: '#e25355', weight: 3, opacity: 0.95, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
 }
 function renderMapFilters() {
   const mapCategories = [...new Set([...publicOffers, ...events].filter(item => item.latitude && item.longitude).map(item => item.category))];
